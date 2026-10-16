@@ -1,0 +1,68 @@
+# isic2019.yaml
+# ISIC 2019 data-layer config. Drives src/data/metadata.py and src/data/splits.py.
+# Everything dataset-specific lives here (PROJECT_PLAN rule 12.6): paths, real column
+# names, label rule, sex mapping, group_id fallback, age boundaries, split seed/ratios.
+# Column names verified against the real CSV headers on disk.
+
+dataset: isic2019
+
+paths:
+  # ISIC ships two CSVs that must be merged on the image id.
+  ground_truth_csv: data/raw/isic2019/ISIC_2019_Training_GroundTruth.csv
+  metadata_csv: data/raw/isic2019/ISIC_2019_Training_Metadata.csv
+  image_dir: data/raw/isic2019/ISIC_2019_Training_Input
+  image_ext: .jpg
+  cache_dir: data/cache/isic2019
+  split_path: data/splits/isic2019_split.csv
+
+columns:
+  # Unique image name column (identical in both CSVs).
+  image_id: image
+  # D11: ISIC binary label = (MEL == 1). The ground-truth CSV is one-hot per diagnosis.
+  label_source:
+    type: onehot_equals
+    column: MEL
+    value: 1.0
+  # Raw demographic columns (from the metadata CSV).
+  sex: sex
+  age: age_approx
+  # D7: group_id = lesion_id where present; fallback below handles the ~8.2% missing.
+  group_id: lesion_id
+
+mappings:
+  # Raw sex is lowercase male/female; map to M/F. Unmapped/blank -> missing (D6).
+  sex:
+    male: M
+    female: F
+
+# D7: when lesion_id is missing, treat each image as its own group (image_id as group_id).
+group_id_fallback: image_id
+
+# D15: co-locate byte-identical images (same SHA-256 of file bytes) under a shared
+# group_id BEFORE splitting, so duplicates never straddle splits. Drops no rows.
+# Hashing runs in the loader; set false only for quick dry runs that skip image I/O.
+dedupe: true
+
+# Age bands (PROJECT_PLAN Section 4.2): <40 ; 40-65 inclusive ; >65.
+age_boundaries:
+  young_max_exclusive: 40   # age < 40        -> "<40"
+  mid_max_inclusive: 65     # 40 <= age <= 65 -> "40-65"
+  labels:
+    young: "<40"
+    mid: "40-65"
+    old: ">65"
+
+# ISIC has no implausible ages (max 85), so no outlier rule. NIH sets this to 100 (D8).
+age_outlier_max: null
+
+split:
+  seed: 42
+  ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  stratify_by: label
+  group_by: group_id
+
+# Target cache resolution (PROJECT_PLAN Section 4.5). Cache build is gated in prepare_data.
+image_size: 224

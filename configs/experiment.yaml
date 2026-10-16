@@ -1,0 +1,65 @@
+# experiment.yaml
+# Global experiment + training hyperparameters.
+# Authoritative per PROJECT_PLAN.md Sections 5 (models/training), 6 (compression),
+# 9 (run identity) and the resolved decisions in Section 13 (D4, D5, D10, D14).
+#
+# NOTE: No code consumes the training/compression keys in THIS phase (Phase 0+1 is
+# data-foundation only). They are recorded here so the training/compression phases
+# read them from config, never from code (PROJECT_PLAN rule 12.6).
+# `mobilenetv3_small` / `deit_tiny` are model NAMES only — no model code this phase.
+
+# Prep/split seed used by scripts/prepare_data.py (distinct from the training seeds).
+seed: 42
+
+# Three training seeds per model/dataset (PROJECT_PLAN Section 5).
+train_seeds: [0, 1, 2]
+
+# Models (PROJECT_PLAN Section 5). D4: MobileNetV3 variant = small.
+models:
+  - resnet18
+  - mobilenetv3_small
+  - deit_tiny
+
+# Common input resolution (PROJECT_PLAN Sections 4.5 / 5).
+input_size: 224
+
+# Optimiser / training schedule (PROJECT_PLAN Section 5; D10).
+optimizer:
+  name: adamw
+  lr: 1.0e-4
+  weight_decay: 1.0e-4      # D10
+  batch_size: 32            # D10
+  scheduler: cosine         # D10
+  epochs: 12                # within the plan's "10 to 15 epochs" range
+  loss: weighted_bce        # class-weighted binary cross-entropy (weights from train class counts)
+
+# Quantization spec (PROJECT_PLAN Section 6.1; D5). Descriptive strings — no code reads these yet.
+quantization:
+  bits: [8, 6, 4]
+  scheme: symmetric_per_channel
+  # D5: quantize all convolution + linear weights, INCLUDING the first and last layers.
+  layers: "all conv + linear weights, including first and last"
+  # D5: batch-norm and layer-norm stay in float.
+  norm_layers: "float (batch-norm and layer-norm not quantized)"
+  retraining: false         # post-training, no retraining (Section 6.1)
+
+# Pruning spec (PROJECT_PLAN Section 6.2; D5, D14).
+pruning:
+  sparsities: [30, 50, 70]
+  method: global_unstructured_magnitude
+  # D5: prune everything EXCEPT the final classification layer.
+  exclude: "final classifier layer"
+  finetune_epochs: 3        # 3-epoch fine-tune with the mask held fixed (Section 6.2)
+  finetune_lr: 1.0e-5       # D14: small constant LR, ~10x below the 1e-4 baseline, same for all models
+  oneshot_ablation: true    # optional one-shot (no fine-tune) ablation (Section 6.2)
+
+# Data augmentation (PROJECT_PLAN Section 5). Colour jitter is skin-only (ISIC).
+augmentation:
+  hflip: true
+  rotation_degrees: 10      # "small rotation"
+  color_jitter_skin_only: true
+
+# Evaluation knobs referenced by later phases (PROJECT_PLAN Sections 7, 8).
+evaluation:
+  ece_bins: 15              # 15 equal-width bins on the positive-class probability
+  bootstrap_resamples: 1000 # resampling unit is group_id (D9)

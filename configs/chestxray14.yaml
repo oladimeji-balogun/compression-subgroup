@@ -1,0 +1,78 @@
+# chestxray14.yaml
+# NIH ChestX-ray14 data-layer config. Authored this phase so one code path (metadata.py /
+# splits.py) serves both datasets by config alone. NIH splits are NOT built this phase.
+#
+# IMPORTANT: Data_Entry_2017.csv has a trailing empty column and extra columns the study
+# does not use. Columns are selected BY NAME (quoted here because they contain spaces),
+# never by position.
+
+dataset: chestxray14
+
+paths:
+  metadata_csv: data/raw/chestxray14/archive/Data_Entry_2017.csv
+  # PNGs are spread across 12 archive folders as <Image Index>.png. metadata.py resolves
+  # each image_id against this list (first existing match).
+  image_dirs:
+    - data/raw/chestxray14/archive/images_001/images
+    - data/raw/chestxray14/archive/images_002/images
+    - data/raw/chestxray14/archive/images_003/images
+    - data/raw/chestxray14/archive/images_004/images
+    - data/raw/chestxray14/archive/images_005/images
+    - data/raw/chestxray14/archive/images_006/images
+    - data/raw/chestxray14/archive/images_007/images
+    - data/raw/chestxray14/archive/images_008/images
+    - data/raw/chestxray14/archive/images_009/images
+    - data/raw/chestxray14/archive/images_010/images
+    - data/raw/chestxray14/archive/images_011/images
+    - data/raw/chestxray14/archive/images_012/images
+  image_ext: .png
+  cache_dir: data/cache/chestxray14
+  split_path: data/splits/chestxray14_split.csv
+
+columns:
+  image_id: "Image Index"
+  # D1: NIH label = Effusion token present in the pipe-separated Finding Labels.
+  label_source:
+    type: token_in_pipe
+    column: "Finding Labels"
+    token: Effusion
+  sex: "Patient Gender"
+  age: "Patient Age"
+  # D-less: group_id = Patient ID (always present), so one patient never spans splits.
+  group_id: "Patient ID"
+
+mappings:
+  # NIH sex is already M/F; identity mapping keeps the code path uniform.
+  sex:
+    M: M
+    F: F
+
+# Patient ID is always present, so no fallback is needed.
+group_id_fallback: null
+
+# D15: same duplicate co-location as ISIC. Any byte-identical images get a shared
+# group_id before splitting; unioned with Patient ID grouping. Drops no rows.
+dedupe: true
+
+# Same age bands as ISIC (<40 ; 40-65 inclusive ; >65).
+age_boundaries:
+  young_max_exclusive: 40
+  mid_max_inclusive: 65
+  labels:
+    young: "<40"
+    mid: "40-65"
+    old: ">65"
+
+# D8: NIH ages > 100 (16 rows, max 414) -> set age to missing; the row is KEPT (not dropped).
+age_outlier_max: 100
+
+split:
+  seed: 42
+  ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  stratify_by: label
+  group_by: group_id
+
+image_size: 224
