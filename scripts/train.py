@@ -25,7 +25,7 @@ from src.data.dataset import ImageDataset, build_transforms
 from src.data.metadata import load_metadata
 from src.data.splits import load_splits
 from src.evaluation.evaluate import predict
-from src.evaluation.metrics import auroc
+from src.evaluation.metrics import auroc, ece
 from src.models.factory import build_model
 from src.utils.device import get_device
 from src.utils.logging import get_logger
@@ -133,10 +133,13 @@ def train_one(
 
         # Model selection through the single evaluation path (Section 7.1).
         val_pred = predict(model, val_loader, device)
-        val_auroc = auroc(val_pred["y_true"].to_numpy(), val_pred["p"].to_numpy())
+        y, p = val_pred["y_true"].to_numpy(), val_pred["p"].to_numpy()
+        val_auroc = auroc(y, p)
+        val_ece = ece(y, p)  # visibility only; selection is on AUROC (Section 5)
         train_loss = running / len(train_loader.dataset)
         logger.info(
-            "epoch %d/%d: train_loss=%.4f val_auroc=%.4f", epoch + 1, epochs, train_loss, val_auroc
+            "epoch %d/%d: train_loss=%.4f val_auroc=%.4f val_ece=%.4f",
+            epoch + 1, epochs, train_loss, val_auroc, val_ece,
         )
 
         if val_auroc > best_auroc:
