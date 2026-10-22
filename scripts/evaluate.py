@@ -22,6 +22,8 @@ import torch
 import yaml
 from torch.utils.data import DataLoader
 
+from src.compression.pruning import measure_sparsity
+from src.compression.quantization import nominal_size_mb
 from src.data.dataset import ImageDataset, build_transforms
 from src.data.metadata import load_metadata
 from src.data.splits import load_splits
@@ -51,14 +53,26 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def _model_size_mb(model: torch.nn.Module) -> float:
-    """Nominal float32 model size in MB = #params * 4 bytes / 1e6 (baseline).
+def _size_and_sparsity(
+    model: torch.nn.Module, setting: str, state: dict[str, Any]
+) -> tuple[float, float]:
+    """Return (nominal_size_mb, sparsity) for the run, by setting (Sections 6, 9).
 
-    Quantization/pruning settings compute their own nominal sizes later; the baseline
-    is plain float32.
+    - Quantization (``q8/q6/q4``): nominal size counts quantized conv/linear weights at
+      ``bits`` and everything else at float32; sparsity 0.
+    - Pruning (``p30/...``): float32 nominal size; sparsity = achieved sparsity (from the
+      compressed checkpoint, else measured).
+    - Baseline (``base``): plain float32 size; sparsity 0.
     """
+    if setting.startswith("q"):
+        bits = int(setting[1:].split("_")[0])
+        return nominal_size_mb(model, bits), 0.0
     n_params = sum(p.numel() for p in model.parameters())
-    return float(n_params * 4 / 1e6)
+    float32_mb = float(n_params * 4 / 1e6)
+    if setting.startswith("p"):
+        sparsity = float(state.get("sparsity", measure_sparsity(model)))
+        return float32_mb, sparsity
+    return float32_mb, 0.0
 
 
 def _load_configs(data_cfg_path: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -99,7 +113,7 @@ def evaluate_run(
     ckpt_path = os.path.join("checkpoints", f"{run_id}.pt")
     state = torch.load(ckpt_path, map_location="cpu")
     model.load_state_dict(state["state_dict"])
-    logger.info("loaded checkpoint %s (val_auroc=%.4f)", ckpt_path, state.get("val_auroc", float("nan")))
+    logger.info("loaded checkpoint %s", ckpt_path)
 
     # Single evaluation path: predict, attach subgroups, persist the prediction file.
     preds = predict(model, loader, device)
@@ -111,8 +125,7 @@ def evaluate_run(
     metrics = subgroup_metrics(preds)
     commit = _git_commit()
     ts = datetime.now(timezone.utc).isoformat()
-    size_mb = _model_size_mb(model)
-    sparsity = 0.0  # baseline/quantization carry 0 sparsity; pruning overrides later.
+    size_mb, sparsity = _size_and_sparsity(model, setting, state)
 
     metrics = metrics.assign(
         run_id=run_id, dataset=data_cfg["dataset"], model=model_name,
