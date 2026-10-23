@@ -118,6 +118,36 @@ zero or from a large effect** with only 50 positives.
 - Bearing on H3: comparing across strengths requires the full sweep (q8/q6/q4,
   p30/p50/p70); only q4 and p70 exist so far, so H3 is not yet testable.
 
+## F5. Baseline calibration is epoch-dependent; best-AUROC selection picks the worst-calibrated epoch (methodological)
+
+A validation-only sweep (lr {1e-4, 5e-5, 3e-5} × wd {1e-4, 1e-3}, 8 epochs, seed 0)
+showed the same pattern in every configuration: **val ECE is worst at epoch 1 (~0.20–
+0.24) and improves to ~0.08–0.12 by epochs 6–8**, while **val AUROC is highest at epoch 1**
+and roughly flat thereafter. Examples (per-epoch val):
+
+| config | epoch 1 AUROC / ECE | best later epoch AUROC / ECE |
+|---|---|---|
+| lr 1e-4, wd 1e-4 | 0.859 / 0.203 | ep2: 0.837 / 0.122 |
+| lr 3e-5, wd 1e-4 | 0.851 / 0.244 | ep8: 0.839 / 0.080 |
+| lr 5e-5, wd 1e-3 | 0.856 / 0.203 | ep8: 0.837 / 0.094 |
+
+Because the baseline is selected on best val AUROC (Section 5), it lands on epoch 1 — the
+least-calibrated epoch — which is why the baseline ECE is ~0.20 (F0/F2).
+
+**Decision (D17): selection rule kept unchanged.** A calibration-aware tie-break was
+considered and **rejected**: choosing the baseline toward low ECE would engineer the
+reference calibration we then claim compression degrades (H2), contaminating the
+measurement. No lr/wd config was better at its own best-AUROC epoch, so lr/wd are
+unchanged too. The high baseline ECE is treated as a realistic, reported finding, not a
+defect. The F4 overfit/pruning-recovery concern is handled via the one-shot pruning
+ablation, not baseline re-selection.
+
+Takeaway for the paper: worth a sentence in Methods/Limitations — standard AUROC-based
+selection yields a poorly-calibrated baseline, which is itself part of the motivation
+(compression then degrades an already-miscalibrated model).
+
+Source: `scripts/tune_baseline.py` (validation-only sweep; wrote no checkpoints/results).
+
 ---
 
 ## Caveats and status
@@ -138,6 +168,12 @@ zero or from a large effect** with only 50 positives.
   with missing-sex rows) — see PROJECT_PLAN D6/D7/D15.
 
 ## To add when available
-- Baseline tuning sweep outcome (lr/wd choice, resulting val AUROC/ECE) -> new finding
-  + PROJECT_PLAN decision, then rerun F1–F4 against the retuned baseline.
-- Seed replication (mean ± std), remaining compression settings (H3), other models, NIH.
+- Seed replication (mean ± std over seeds {0,1,2}) for F0–F4.
+- Remaining compression settings (q8, q6, p30, p50) to test H3 (damage vs strength).
+- One-shot pruning ablation (p*_oneshot) to separate pruning damage from fine-tune
+  recovery — the proper handling of the F4 artifact (D17).
+- Other models (MobileNetV3-small — watch D4 depthwise 4-bit sensitivity; DeiT-Tiny).
+- Second dataset: NIH ChestX-ray14 (Effusion).
+
+Note: the baseline is NOT being retuned (D17/F5), so F1–F4 stand as-is and do not need
+rerunning against a new baseline — only seed/model/dataset replication is pending.
