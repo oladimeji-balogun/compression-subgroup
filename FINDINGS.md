@@ -148,6 +148,61 @@ selection yields a poorly-calibrated baseline, which is itself part of the motiv
 
 Source: `scripts/tune_baseline.py` (validation-only sweep; wrote no checkpoints/results).
 
+## F6. Damage scales with compression strength (H3 — confirmed on seed 0)
+
+Full ISIC ResNet18 seed-0 matrix, overall test, degradation vs baseline (95% CI;
+`*` = excludes zero). Baseline: AUROC 0.867, ECE 0.200.
+
+**Quantization** (no retraining) — a sharp cliff at 4-bit:
+
+| setting | nominal size (MB) | ΔAUROC | ΔECE |
+|---|---|---|---|
+| q8 | 11.2 | −0.001 [−0.002, +0.000] ns | −0.002 * (≈0) |
+| q6 | 8.4 | −0.003 [−0.007, +0.002] ns | +0.036 * |
+| q4 | 5.6 | −0.057 [−0.075, −0.039] * | +0.124 * |
+
+8-bit and 6-bit are effectively free on AUROC; **4-bit is where discrimination
+collapses**. Calibration degrades earlier and monotonically (q6 already +0.036 ECE while
+AUROC is still intact) — reinforces H2: ECE breaks before AUROC.
+
+**One-shot pruning** (no fine-tune) — clean monotonic degradation with sparsity:
+
+| setting | sparsity | ΔAUROC | ΔECE |
+|---|---|---|---|
+| p30_oneshot | 0.30 | −0.001 [−0.002, +0.001] ns | −0.003 * |
+| p50_oneshot | 0.50 | −0.007 [−0.014, −0.002] * | −0.030 * |
+| p70_oneshot | 0.70 | −0.023 [−0.035, −0.012] * | −0.046 * |
+
+AUROC degradation grows with sparsity exactly as H3 predicts. (ECE "improves" slightly
+even one-shot — zeroing small weights shrinks logit magnitudes, softening the overconfident
+baseline; a calibration side-effect, not a discrimination gain.)
+
+Takeaway: H3 holds for both methods on seed 0 — larger bit reduction / higher sparsity =
+more damage. Pending seed replication and other models before it is final.
+
+## F7. The pruning "improvement" is the fine-tune, not the pruning (F4 resolved)
+
+Isolating the 3-epoch fine-tune by comparing main (prune + fine-tune) vs one-shot
+(prune only) at each sparsity, overall ΔAUROC vs baseline:
+
+| sparsity | prune + fine-tune | one-shot (no fine-tune) |
+|---|---|---|
+| 0.30 | **+0.016** * | −0.001 ns |
+| 0.50 | **+0.016** * | −0.007 * |
+| 0.70 | **+0.011** * | −0.023 * |
+
+The fine-tuned runs *improve* on the baseline while the one-shot runs *degrade* it. So
+F4's surprising "p70 helps" is confirmed to be the **fine-tune regularising the overfit
+baseline** (D17/F5), not pruning being harmless. The one-shot ablation cleanly separates
+the two effects, exactly as intended.
+
+Implication for the paper: report main and one-shot pruning side by side. The honest
+statement is "unstructured pruning itself degrades performance monotonically with
+sparsity (one-shot); a short fine-tune can recover and even exceed the (overfit)
+baseline." This also means pruning's apparent subgroup *benefit* in the main setting is a
+fine-tune artifact; the one-shot results are the cleaner test of pruning's own subgroup
+effect.
+
 ---
 
 ## Caveats and status
@@ -168,12 +223,13 @@ Source: `scripts/tune_baseline.py` (validation-only sweep; wrote no checkpoints/
   with missing-sex rows) — see PROJECT_PLAN D6/D7/D15.
 
 ## To add when available
-- Seed replication (mean ± std over seeds {0,1,2}) for F0–F4.
-- Remaining compression settings (q8, q6, p30, p50) to test H3 (damage vs strength).
-- One-shot pruning ablation (p*_oneshot) to separate pruning damage from fine-tune
-  recovery — the proper handling of the F4 artifact (D17).
+- Seed replication (mean ± std over seeds {0,1,2}) for F0–F7. **This is the main gap.**
 - Other models (MobileNetV3-small — watch D4 depthwise 4-bit sensitivity; DeiT-Tiny).
 - Second dataset: NIH ChestX-ray14 (Effusion).
+- Per-subgroup H3 trends (do the q4 cliff / p70 one-shot drop fall harder on some
+  subgroups? the per-group stats rows are already in stats.csv, not yet summarised here).
 
-Note: the baseline is NOT being retuned (D17/F5), so F1–F4 stand as-is and do not need
-rerunning against a new baseline — only seed/model/dataset replication is pending.
+Status: the full ISIC ResNet18 **seed-0** matrix is complete (base + q8/q6/q4 +
+p30/p50/p70 + three one-shot ablations = 10 settings). Baseline NOT retuned (D17/F5), so
+F1–F4 stand. Remaining work is replication (seeds, models, dataset), not re-running
+seed 0.

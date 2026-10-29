@@ -63,3 +63,227 @@ contrast,sex|age_group,M - >65,ece,0.006667368032012583,-0.0035934821712067045,0
 contrast,age_group|age_group,40-65 - <40,ece,0.012035919889329203,-0.00021227818880712037,0.023995051255234122,False,True,isic2019,resnet18,p70,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_s0,test
 contrast,age_group|age_group,40-65 - >65,ece,0.020310792862058443,0.006406952497398201,0.03367812896288738,True,True,isic2019,resnet18,p70,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_s0,test
 contrast,age_group|age_group,<40 - >65,ece,0.00827487297272924,-0.00665767413879677,0.02323580156612377,False,True,isic2019,resnet18,p70,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_s0,test
+degradation,overall,all,auroc,-0.0007825785393169239,-0.0018483503804278766,0.00026573069598276875,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,sex,F,auroc,-0.00037439726937622353,-0.002153006976591182,0.0012654010244290774,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,sex,M,auroc,-0.0012364463850636804,-0.0026420108291234532,0.0001826155595403583,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,age_group,40-65,auroc,-0.00027875241171660027,-0.0017631318973660686,0.0012490414148249248,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,age_group,<40,auroc,0.001305044989773399,-0.004794181443994181,0.0072665679174895486,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,age_group,>65,auroc,-0.002361441175317256,-0.004543385555728366,-0.0004587720947443762,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|sex,F - M,auroc,0.000862049115687457,-0.0012211476875184425,0.0029056844653382206,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,F - 40-65,auroc,-9.564485765962327e-05,-0.0018058591943403506,0.0016405344991857638,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,F - <40,auroc,-0.0016794422591496225,-0.007278663937945426,0.0038303286936847,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,F - >65,auroc,0.0019870439059410327,9.129226374932097e-06,0.004155049609275315,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,M - 40-65,auroc,-0.0009576939733470803,-0.0022577928310640234,0.0002590894794679079,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.0025414913748370797,-0.00844468767094091,0.003642822901363801,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,M - >65,auroc,0.0011249947902535757,-0.0007886908905596901,0.003275105929978414,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.0015837974014899993,-0.007815405301616849,0.004636022309434887,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,0.002082688763600656,-0.000332322291599285,0.004644505270436647,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.0036664861650906556,-0.002688689023566998,0.00964902183949907,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,overall,all,ece,-0.001615624567201874,-0.002164011534006122,-0.0010040789261133887,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,sex,F,ece,-0.0020633342494906486,-0.002870792631359669,-0.0012040693437504579,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,sex,M,ece,-0.0010982438383764842,-0.0019004364561209137,-0.00022321708249788968,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,age_group,40-65,ece,-0.0023676291512380815,-0.0030748868714734917,-0.0016013397563149484,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,age_group,<40,ece,-0.0024804077384245576,-0.003760411293730735,-0.0012587204817092958,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,age_group,>65,ece,0.0007994045176086225,-0.0007803510571397249,0.0024159703610449113,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|sex,F - M,ece,-0.0009650904111141651,-0.002092166127331545,0.00021907156541168385,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,F - 40-65,ece,0.00030429490174743224,-0.0005154725711396302,0.0011183954989564455,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,F - <40,ece,0.0004170734889339085,-0.000899821522192315,0.001875521490362784,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,F - >65,ece,-0.0028627387670992718,-0.004443241724168205,-0.0011955621466421082,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,M - 40-65,ece,0.0012693853128615976,0.0003805604586490881,0.002116157938415698,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,M - <40,ece,0.0013821639000480737,2.4767522922967286e-05,0.0028227470346589307,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,sex|age_group,M - >65,ece,-0.0018976483559851065,-0.0032267118336400404,-0.0005220359227202871,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,0.00011277858718647626,-0.0012833789148630806,0.001708850251907292,False,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,-0.0031670336688467042,-0.00489986756494437,-0.001321075717184594,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+contrast,age_group|age_group,<40 - >65,ece,-0.0032798122560331808,-0.005525493093951234,-0.0011244857942337436,True,True,isic2019,resnet18,q8,0,isic2019_resnet18_base_s0,isic2019_resnet18_q8_s0,test
+degradation,overall,all,auroc,-0.002531359817856679,-0.007059916596231194,0.0020360629166015017,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,sex,F,auroc,0.0026987192112197457,-0.004887048146992795,0.009935423083029563,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,sex,M,auroc,-0.005913483982593537,-0.011777555368350848,-0.00030855815650385,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,age_group,40-65,auroc,-0.002363410978088097,-0.0083499221519942,0.003952272384270177,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,age_group,<40,auroc,0.0018319318226588223,-0.015871450935743176,0.021763819164029325,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,age_group,>65,auroc,-0.004644225712555268,-0.011648290338008844,0.001387563610490022,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|sex,F - M,auroc,0.008612203193813282,-0.0007555304902033072,0.017630199456558637,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,F - 40-65,auroc,0.005062130189307842,-0.0013329470301784079,0.011292829735136595,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,F - <40,auroc,0.0008667873885609234,-0.01801601239510106,0.018060277962785417,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,F - >65,auroc,0.007342944923775014,-0.0009928042870902237,0.016160040304549025,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,M - 40-65,auroc,-0.0035500730045054407,-0.009438961391916367,0.002249485007997389,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.007745415805252359,-0.02782724245610609,0.010074480686724485,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,M - >65,auroc,-0.0012692582700382685,-0.008279121097818368,0.005759958915172463,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.00419534280074692,-0.024543312503017993,0.014302547532421437,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,0.002280814734467172,-0.005635707249221747,0.01164468450289853,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.006476157535214091,-0.011429713552403872,0.02821782318771701,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,overall,all,ece,0.03567929151543776,0.03317992775295302,0.038162491983343504,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,sex,F,ece,0.0356786794457688,0.032234386719868856,0.03918631046451459,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,sex,M,ece,0.0356152260248621,0.03202427956855201,0.03942200596500245,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,age_group,40-65,ece,0.031212404998118514,0.028280148694702894,0.03427784455448162,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,age_group,<40,ece,0.027029071580406645,0.022436918098897946,0.031953614242686244,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,age_group,>65,ece,0.05033460264337299,0.0444790340994372,0.05671677644661122,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|sex,F - M,ece,6.345342090670283e-05,-0.005207425165868501,0.0054293470067890235,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,F - 40-65,ece,0.0044662744476502885,0.001252651197524818,0.007649201517460756,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,F - <40,ece,0.008649607865362159,0.003303543602595548,0.013720762144780452,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,F - >65,ece,-0.014655923197604193,-0.021486771571421443,-0.008399118269110283,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,M - 40-65,ece,0.004402821026743584,0.0006790694962746029,0.008218842654454604,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,M - <40,ece,0.008586154444455455,0.0032903801452840342,0.01446531235801492,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,sex|age_group,M - >65,ece,-0.014719376618510896,-0.019617673438832174,-0.009939015444751027,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,0.00418333341771187,-0.001470884221062882,0.009778582508885872,False,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,-0.019122197645254482,-0.026087705145277914,-0.01235485963296182,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+contrast,age_group|age_group,<40 - >65,ece,-0.023305531062966352,-0.0322008988052938,-0.015578654822351,True,True,isic2019,resnet18,q6,0,isic2019_resnet18_base_s0,isic2019_resnet18_q6_s0,test
+degradation,overall,all,auroc,0.016027917626441346,0.00550793494268445,0.027279961683330706,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,sex,F,auroc,0.014620752790057267,-0.0008256772648094128,0.03224619493875419,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,sex,M,auroc,0.016346518614286234,0.0036426709777349553,0.029864171164051344,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,age_group,40-65,auroc,0.016039551557083642,0.0009284136716389281,0.030789658112571228,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,age_group,<40,auroc,0.050989550882568395,0.0072200111566550025,0.12630763145240456,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,age_group,>65,auroc,0.01355362631979962,-0.0025512377074877243,0.030692654045705606,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|sex,F - M,auroc,-0.0017257658242289628,-0.02235512920900591,0.01914242261555816,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,F - 40-65,auroc,-0.0014187987670263725,-0.0167392157018203,0.013675618599630443,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,F - <40,auroc,-0.036368798092511125,-0.10492910009970081,0.0035372459559186963,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,F - >65,auroc,0.001067126470257649,-0.02071520929903516,0.02335462728983324,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,M - 40-65,auroc,0.00030696705720259043,-0.012641056936462319,0.01311690745976189,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.03464303226828217,-0.11168941114787982,0.013491075481584574,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,M - >65,auroc,0.0027928922944866117,-0.01230790360593636,0.017583089701118642,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.03494999932548476,-0.10998547716274222,0.012010438352999146,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,0.0024859252372840214,-0.019985513536675454,0.023988402387737896,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.03743592456276879,-0.012828885258353013,0.11595071140971885,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,overall,all,ece,-0.05671017477224143,-0.06361755949987956,-0.05058482603740313,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,sex,F,ece,-0.05003106030875334,-0.059379481901041066,-0.040894190237080075,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,sex,M,ece,-0.06135986218630756,-0.07144410047945712,-0.05182518239958137,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,age_group,40-65,ece,-0.04673120083855977,-0.05612931973428405,-0.03795796245204424,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,age_group,<40,ece,-0.07142296530230312,-0.08593579576549788,-0.0569935210940884,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,age_group,>65,ece,-0.063499860672479,-0.07991898075462622,-0.04858438589580369,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|sex,F - M,ece,0.011328801877554223,-0.0023546749500539302,0.02406122713484317,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,F - 40-65,ece,-0.003299859470193561,-0.012431714716528095,0.005444541156674368,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,F - <40,ece,0.021391904993549767,0.007333822180196513,0.03504842428479979,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,F - >65,ece,0.013468800363725658,-0.0028329548804627183,0.029704423613033826,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,M - 40-65,ece,-0.014628661347747785,-0.024025714075839,-0.004617685695266333,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,M - <40,ece,0.010063103115995542,-0.004526796138509112,0.025012542103047278,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,sex|age_group,M - >65,ece,0.002139998486171436,-0.011311420327136393,0.015269988481057558,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,0.024691764463743326,0.007846769817660816,0.04155896306789907,True,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,0.016768659833919224,-0.0021342445309754446,0.03635171789803014,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+contrast,age_group|age_group,<40 - >65,ece,-0.007923104629824106,-0.027779873855566014,0.01279572030362014,False,True,isic2019,resnet18,p30,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_s0,test
+degradation,overall,all,auroc,0.01568762314014319,0.006014545711439579,0.02605682996450382,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,sex,F,auroc,0.014167586416678602,-0.0005764396155909984,0.030203844533110695,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,sex,M,auroc,0.016059506866219216,0.004107835090895032,0.029087248583438887,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,age_group,40-65,auroc,0.016078870465344182,0.0020845283144336896,0.031040238261890174,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,age_group,<40,auroc,0.03667074200626044,0.0004993954819690453,0.09719313584167401,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,age_group,>65,auroc,0.015672558363786677,0.001142298236345385,0.03194031689306772,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|sex,F - M,auroc,-0.0018919204495406125,-0.02127026678754332,0.01714664445118382,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,F - 40-65,auroc,-0.0019112840486655788,-0.016390751851733155,0.012099404049219092,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,F - <40,auroc,-0.02250315558958184,-0.07849790922194656,0.010624697416228514,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,F - >65,auroc,-0.0015049719471080744,-0.021996425651822873,0.019977191372900535,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,M - 40-65,auroc,-1.9363599124966436e-05,-0.012980653323442485,0.012621843782676511,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.020611235140041224,-0.08153794006455187,0.019841607840540586,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,M - >65,auroc,0.000386948502432538,-0.01441353431893876,0.01446979050744921,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.020591871540916257,-0.08307387221948857,0.01934130611646803,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,0.0004063121015575044,-0.0208547005372809,0.02080337638761082,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.020998183642473762,-0.02118213834493011,0.08277506572905995,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,overall,all,ece,-0.04938204734121087,-0.055510407368038125,-0.043908402175904124,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,sex,F,ece,-0.04194747123291769,-0.050303206965699405,-0.03370108820370064,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,sex,M,ece,-0.05480121923856468,-0.0639802968207154,-0.046294173741654454,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,age_group,40-65,ece,-0.0401248669851019,-0.04838795576792673,-0.032382052296698244,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,age_group,<40,ece,-0.05774407276049889,-0.0701160367137039,-0.0456487531739535,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,age_group,>65,ece,-0.05931419471753403,-0.07363251783538584,-0.045976724760700624,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|sex,F - M,ece,0.012853748005646978,3.9117585000809295e-05,0.02486622235141334,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,F - 40-65,ece,-0.0018226042478158022,-0.010153923118497983,0.005868642342052389,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,F - <40,ece,0.01579660152758119,0.0032153545816106716,0.0280494137344727,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,F - >65,ece,0.01736672348461635,0.003043277476145895,0.03254195695158194,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,M - 40-65,ece,-0.01467635225346278,-0.0234723832093716,-0.005764757219082937,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,M - <40,ece,0.0029428535219342138,-0.010451400914818642,0.0160062081217763,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,sex|age_group,M - >65,ece,0.00451297547896937,-0.006999482167598318,0.015905807873549005,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,0.017619205775397,0.002677524478508415,0.03256082278601592,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,0.01918932773243215,0.002097427334002863,0.03637600323702095,True,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+contrast,age_group|age_group,<40 - >65,ece,0.0015701219570351554,-0.016144532570786057,0.019144550651564885,False,True,isic2019,resnet18,p50,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_s0,test
+degradation,overall,all,auroc,-0.0004958970275512498,-0.0020885826142858,0.0009981402759475784,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,sex,F,auroc,0.0007466948152375814,-0.0015934813193804243,0.003112725323582663,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,sex,M,auroc,-0.0014115258074512604,-0.003698645179425225,0.0005937456849393809,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,age_group,40-65,auroc,0.00018741593668723244,-0.002392683994586045,0.0026267789961622982,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,age_group,<40,auroc,0.0014958176713702365,-0.004751972205080523,0.008697214847917644,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,age_group,>65,auroc,-0.0013412365510575201,-0.0034499452392768525,0.0005632958069288816,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|sex,F - M,auroc,0.0021582206226888417,-0.0010219346962529851,0.005536816765441282,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,F - 40-65,auroc,0.000559278878550349,-0.001756862170927398,0.003019075761892392,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,F - <40,auroc,-0.0007491228561326551,-0.0072842897788200495,0.0053890726246760765,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,F - >65,auroc,0.0020879313662951014,-0.0007968290345514107,0.005108799008211297,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,M - 40-65,auroc,-0.001598941744138493,-0.0038781749694579955,0.0005455232936375867,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.002907343478821497,-0.010011692320234333,0.003682848341621278,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,M - >65,auroc,-7.028925639374028e-05,-0.0024858615621576705,0.0024276683554518394,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.0013084017346830042,-0.008883555390373662,0.0055373023539739006,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,0.0015286524877447527,-0.0020011657558666684,0.004767171516644938,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.002837054222427756,-0.003921176064303367,0.009973892436636536,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,overall,all,ece,-0.0026046817300304885,-0.003373700761293578,-0.001808089619686782,True,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,sex,F,ece,-0.0023015247785846764,-0.0034750749720345274,-0.001208703212934935,True,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,sex,M,ece,-0.002965330961120764,-0.00408748705522429,-0.0018123507411120573,True,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,age_group,40-65,ece,-0.002945666361798597,-0.004123958146989549,-0.0018329570940559617,True,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,age_group,<40,ece,-0.001078078256540525,-0.003242757753786199,0.0013522949072170142,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,age_group,>65,ece,-0.0028117503313414565,-0.00456037950557068,0.0017070098413727404,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|sex,F - M,ece,0.0006638061825360879,-0.0009023207206101322,0.002182983906996707,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,F - 40-65,ece,0.0006441415832139205,-0.00042022556902329147,0.0017611667378820868,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,F - <40,ece,-0.001223446522044151,-0.0036817714364008676,0.0010024351545793791,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,F - >65,ece,0.0005102255527567802,-0.004277465318723179,0.0024432816170496634,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,M - 40-65,ece,-1.9664599322167466e-05,-0.0010630631804774526,0.0010386921542757316,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,M - <40,ece,-0.0018872527045802393,-0.00453592616391919,0.0002637996418781203,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,sex|age_group,M - >65,ece,-0.00015358062977930765,-0.00472137179872503,0.0016174429478415157,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,-0.0018675881052580717,-0.004598654321791259,0.0007061020141260001,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,-0.00013391603045714018,-0.004753508699601435,0.0020987659648251775,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+contrast,age_group|age_group,<40 - >65,ece,0.0017336720748009316,-0.003523189205851479,0.004860724319879618,False,True,isic2019,resnet18,p30_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p30_oneshot_s0,test
+degradation,overall,all,auroc,-0.00737423045852757,-0.01366427713708344,-0.0019568826889693088,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,sex,F,auroc,-0.004411860579021681,-0.012499925184155325,0.002781104720948551,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,sex,M,auroc,-0.00996584609105245,-0.018328384208395464,-0.0023296994627136428,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,age_group,40-65,auroc,-0.007420623970891545,-0.016712470263145627,0.00047565999057469526,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,age_group,<40,auroc,-0.0017316926925944572,-0.023381967197907028,0.020604971251711197,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,age_group,>65,auroc,-0.006162458955129534,-0.01449292693880198,0.0009115922767637114,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|sex,F - M,auroc,0.0055539855120307685,-0.005612772138477368,0.01712747883273278,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,F - 40-65,auroc,0.0030087633918698636,-0.0049344087568507725,0.0108900825525693,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,F - <40,auroc,-0.0026801678864272244,-0.023455618891549797,0.018903827101247633,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,F - >65,auroc,0.0017505983761078525,-0.007080670622905261,0.011016764339277294,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,M - 40-65,auroc,-0.0025452221201609053,-0.010211072901847331,0.003985585581124587,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.008234153398457992,-0.02971616835437898,0.013929001603809672,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,M - >65,auroc,-0.0038033871359229162,-0.012728053946295578,0.005141297419086531,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.005688931278297088,-0.02819369422297412,0.017523121588475986,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,-0.0012581650157620107,-0.01295376957884543,0.009945843481946211,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.004430766262535076,-0.018594263878645944,0.027869147797366666,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,overall,all,ece,-0.030008423854853795,-0.032768140520151326,-0.02740708808298942,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,sex,F,ece,-0.025629340628903288,-0.02942877794702317,-0.021748586954742136,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,sex,M,ece,-0.03325644199122188,-0.037261238895800096,-0.028995528012680637,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,age_group,40-65,ece,-0.028598959656523808,-0.03210632488426598,-0.025013851408576933,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,age_group,<40,ece,-0.031063109870172922,-0.03787326407318959,-0.021829690468778005,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,age_group,>65,ece,-0.02498161397786317,-0.03504571736193716,-0.012022597147060969,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|sex,F - M,ece,0.007627101362318586,0.0019860192326893477,0.013145750924995859,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,F - 40-65,ece,0.002969619027620516,-0.001036280783785156,0.006806352361833267,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,F - <40,ece,0.005433769241269632,-0.00472202447386611,0.01220181821626437,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,F - >65,ece,-0.0006477266510401204,-0.01394806461479333,0.008885679786958372,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,M - 40-65,ece,-0.00465748233469807,-0.008544897967027268,-0.0008273751497942614,True,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,M - <40,ece,-0.0021933321210489535,-0.012025147121002427,0.005103763400325715,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,sex|age_group,M - >65,ece,-0.008274828013358706,-0.021151153553295863,0.0012791144019356508,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,0.002464150213649116,-0.007243384602154636,0.010616512316807788,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,-0.0036173456786606365,-0.016997452495298472,0.007109940667183707,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+contrast,age_group|age_group,<40 - >65,ece,-0.006081495892309752,-0.02176819003251346,0.007799468519555522,False,True,isic2019,resnet18,p50_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p50_oneshot_s0,test
+degradation,overall,all,auroc,-0.02259764856001136,-0.034926657211714965,-0.011896712330078996,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,sex,F,auroc,-0.011794045518343836,-0.027215716273122272,0.0022143672215783764,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,sex,M,auroc,-0.028887098273037124,-0.046880685050927844,-0.012604315335496656,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,age_group,40-65,auroc,-0.021482430133657394,-0.03736174445816253,-0.008086696621479598,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,age_group,<40,auroc,-0.004569647194299066,-0.05199786829134474,0.04132710268858278,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,age_group,>65,auroc,-0.0210785188674235,-0.04364269597820719,-0.0022277135312152897,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|sex,F - M,auroc,0.01709305275469329,-0.0038581667792564555,0.04063596189558445,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,F - 40-65,auroc,0.009688384615313567,-0.005555016306235641,0.0262901040756844,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,F - <40,auroc,-0.0072243983240447675,-0.05413929288805858,0.03675415122668351,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,F - >65,auroc,0.009284473349079664,-0.010665291692752658,0.03046749781414523,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,M - 40-65,auroc,-0.007404668139379727,-0.023116350797876585,0.006598140401506305,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,M - <40,auroc,-0.024317451078738058,-0.07209326546432614,0.02162213244205295,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,M - >65,auroc,-0.0078085794056136255,-0.028201583710051412,0.011482177092161943,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,age_group|age_group,40-65 - <40,auroc,-0.016912782939358332,-0.06817007346999579,0.030139368803202792,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,age_group|age_group,40-65 - >65,auroc,-0.0004039112662338988,-0.024650557678754542,0.02336464471930058,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,age_group|age_group,<40 - >65,auroc,0.016508871673124433,-0.030507940991250905,0.06474849225487786,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,overall,all,ece,-0.045525341093826256,-0.050425258398917754,-0.04073089784882709,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,sex,F,ece,-0.036623043783899495,-0.04451742612817327,-0.028941978398060203,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,sex,M,ece,-0.051133840784905626,-0.05908703181320753,-0.0438731007894789,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,age_group,40-65,ece,-0.04136788662920353,-0.04825337024945226,-0.03480275886437255,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,age_group,<40,ece,-0.04948923841891505,-0.06024046231207316,-0.03960182355622054,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+degradation,age_group,>65,ece,-0.043651605811267966,-0.05775385195277813,-0.02542842218248615,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|sex,F - M,ece,0.014510797001006132,0.003177326240979122,0.025767626288801297,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,F - 40-65,ece,0.004744842845304034,-0.0025336535454119962,0.012824281873825349,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,F - <40,ece,0.012866194635015551,0.0020689955967930517,0.02485350011602252,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,F - >65,ece,0.007028562027368463,-0.010440353888139887,0.02191261020336205,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,M - 40-65,ece,-0.009765954155702097,-0.017116278561426633,-0.002435009471667261,True,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,M - <40,ece,-0.001644602365990581,-0.012971913122947152,0.010388187711581759,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,sex|age_group,M - >65,ece,-0.007482234973637669,-0.025970186115446173,0.005810599633637738,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,age_group|age_group,40-65 - <40,ece,0.008121351789711519,-0.004472222494553706,0.020898778230679173,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,age_group|age_group,40-65 - >65,ece,0.002283719182064429,-0.017660258656073388,0.017498236484053742,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
+contrast,age_group|age_group,<40 - >65,ece,-0.005837632607647088,-0.028760870606535965,0.010872678096672061,False,True,isic2019,resnet18,p70_oneshot,0,isic2019_resnet18_base_s0,isic2019_resnet18_p70_oneshot_s0,test
