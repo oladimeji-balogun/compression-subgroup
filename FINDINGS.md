@@ -6,6 +6,9 @@ be reproduced and cited. **All numbers below are from a single seed (s0) on ISIC
 ResNet18 and are PRELIMINARY** until replicated across seeds {0,1,2} and models; treat
 point estimates with their bootstrap CIs, not alone.
 
+**UPDATE:** ISIC ResNet18 is now replicated across seeds {0,1,2} — see **F8** for the
+seed-averaged verdict, which supersedes the single-seed significance claims in F1–F4.
+
 - Dataset: ISIC 2019, melanoma (`MEL==1`) vs rest, test split (3,619 images; 647 pos).
 - Model: ResNet18, ImageNet-pretrained, full fine-tune, select best val AUROC.
 - Compression: simulated per-channel weight quantization (no retrain); global
@@ -203,6 +206,51 @@ baseline." This also means pruning's apparent subgroup *benefit* in the main set
 fine-tune artifact; the one-shot results are the cleaner test of pruning's own subgroup
 effect.
 
+## F8. Seed replication (seeds 0,1,2) — what holds and what does not
+
+Full ISIC ResNet18 matrix run for all 3 seeds (10 settings × 3 = 30 runs). Overall
+test, mean ± std over seeds. **This supersedes the single-seed reads in F1–F4 for
+significance claims.**
+
+| setting | AUROC (mean ± std) | ECE (mean ± std) |
+|---|---|---|
+| base | 0.870 ± 0.005 | 0.166 ± 0.055 |
+| q8 | 0.870 ± 0.005 | 0.165 ± 0.054 |
+| q6 | 0.867 ± 0.004 | 0.177 ± 0.074 |
+| q4 | 0.802 ± 0.009 | 0.178 ± 0.133 |
+| p30 | 0.875 ± 0.007 | 0.128 ± 0.014 |
+| p50 | 0.876 ± 0.006 | 0.133 ± 0.016 |
+| p70 | 0.875 ± 0.004 | 0.144 ± 0.016 |
+| p30_oneshot | 0.869 ± 0.004 | 0.165 ± 0.047 |
+| p50_oneshot | 0.864 ± 0.007 | 0.159 ± 0.029 |
+| p70_oneshot | 0.848 ± 0.009 | 0.140 ± 0.038 |
+
+**Robust across all 3 seeds (degradation CI excludes zero in 3/3):**
+- **q4 AUROC degradation** (mean −0.069) — the 4-bit cliff is real, not a seed artifact.
+- **p70_oneshot AUROC degradation** (mean −0.023) — one-shot pruning damage is real.
+- **ECE degradation** for q4, q6 and all pruning settings is significant in **3/3** seeds.
+  **H2 is the most robust result in the study.**
+- **F7 holds:** fine-tuned pruning stays ≈/above baseline (≈0.875) while one-shot
+  degrades monotonically — the recovery-is-the-fine-tune story replicates.
+
+**Does NOT replicate — correction to the single-seed read (F1/F3):**
+- The **AUROC subgroup contrasts** (`40-65 − >65`, `<40 − >65`) that excluded zero on
+  seed 0 are **0/3** significant across seeds. The mean signs are consistent (older group
+  degrades more) but the intervals do not hold up to seed variance. **H1, stated as
+  uneven *AUROC* degradation, is NOT robustly supported here.**
+- Mild settings (q8, q6) differ from baseline by less than the baseline seed std
+  (±0.005), so report them as "no significant AUROC change," not precise degradations.
+
+**Partial support for H1 via calibration:** several **ECE** subgroup contrasts are
+significant in **2/3** seeds for the pruning settings (e.g. `40-65 − >65`, `<40 − >65`,
+`F − >65`), consistently singling out `>65`. Suggestive that calibration *unevenness*
+exists even where AUROC unevenness does not — but at 2/3 it is not yet a firm claim;
+needs the other models/dataset to confirm.
+
+**Net verdict (ISIC ResNet18, replicated):** H2 strongly supported; H3 supported
+(q4 cliff, one-shot pruning monotonic); H1 weak/unsupported on AUROC, suggestive on ECE.
+The headline is calibration: compression degrades ECE robustly and more than AUROC.
+
 ---
 
 ## Caveats and status
@@ -229,7 +277,7 @@ effect.
 - Per-subgroup H3 trends (do the q4 cliff / p70 one-shot drop fall harder on some
   subgroups? the per-group stats rows are already in stats.csv, not yet summarised here).
 
-Status: the full ISIC ResNet18 **seed-0** matrix is complete (base + q8/q6/q4 +
-p30/p50/p70 + three one-shot ablations = 10 settings). Baseline NOT retuned (D17/F5), so
-F1–F4 stand. Remaining work is replication (seeds, models, dataset), not re-running
-seed 0.
+Status: the full ISIC ResNet18 matrix is complete and **replicated across seeds {0,1,2}**
+(10 settings × 3 seeds = 30 runs). Seed-averaged verdict in F8. Remaining work: other
+models (MobileNetV3-small, DeiT-Tiny) and the second dataset (NIH ChestX-ray14). Baseline
+NOT retuned (D17/F5).
