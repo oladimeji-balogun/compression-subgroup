@@ -251,6 +251,58 @@ needs the other models/dataset to confirm.
 (q4 cliff, one-shot pruning monotonic); H1 weak/unsupported on AUROC, suggestive on ECE.
 The headline is calibration: compression degrades ECE robustly and more than AUROC.
 
+## F9. MobileNetV3-small is far more fragile, and its failure is uneven (D4 confirmed; H1 signal — seed 0 only)
+
+ISIC, MobileNetV3-small, seed 0, full 10-setting matrix. Baseline: AUROC 0.861, ECE 0.179.
+
+**D4 confirmed — depthwise-conv network breaks earlier and ~3x deeper than ResNet18:**
+
+| setting | ResNet18 ΔAUROC | MobileNetV3-small ΔAUROC |
+|---|---|---|
+| q8 | −0.001 ns | +0.005 * (≈0) |
+| q6 | −0.003 ns | **−0.034** [−0.052, −0.018] * |
+| q4 | −0.057 * | **−0.173** [−0.208, −0.136] * |
+| p70 (fine-tuned) | +0.011 * | −0.020 [−0.035, −0.006] * |
+| p50_oneshot | −0.007 * | **−0.095** [−0.122, −0.069] * |
+| p70_oneshot | −0.023 * | **−0.262** [−0.298, −0.229] * |
+
+The quantization cliff moves one step earlier (q6 already hurts) and is ~3x deeper at q4;
+one-shot 70% pruning drives AUROC to 0.599 (near chance). Even the fine-tune no longer
+fully recovers at p70 (−0.020), unlike ResNet18 (F7).
+
+**H1 signal — uneven degradation at the most damaging setting (p70_oneshot):**
+
+| group | ΔAUROC |
+|---|---|
+| age 40-65 | −0.210 [−0.249, −0.170] |
+| age <40 | −0.181 [−0.327, −0.054] |
+| age >65 | **−0.367** [−0.438, −0.301] |
+
+Contrasts excluding zero: `40-65 − >65` **+0.157 [+0.081, +0.239]**; `<40 − >65` +0.186
+[+0.026, +0.329]; `F − >65` +0.114; `M − >65` +0.099. The **oldest patients lose
+substantially more** when the fragile model collapses. Effect size (~0.16) is ~3x the
+ResNet18 seed-0 contrast that failed to replicate (F8), and its CI sits well clear of zero.
+At q4/q6/p50_oneshot the subgroup drops are large but roughly uniform (no contrast
+excludes zero); unevenness appears at the point of collapse.
+
+**Caveat — seed 0 only.** F8 showed a seed-0 contrast can fail to replicate. This one is
+larger and cleaner, but it must be confirmed on seeds 1 and 2 before it is a claim.
+
+**ECE trap for collapsed models (methodological, important for H2 wording):**
+MobileNetV3's ECE appears to *improve* at q4 (−0.104) and p70_oneshot (−0.107). This is an
+artifact: the collapsed model's predictions shrink toward the base rate (prediction std
+0.314 → 0.099 at p70_oneshot; mean 0.358 → 0.135). Near-constant predictions near
+prevalence score as "well calibrated" while carrying almost no information. ECE must
+therefore be read **alongside AUROC** (and Brier), never alone, and the paper should state
+this failure mode. H2 ("compression degrades calibration") holds cleanly for ResNet18;
+for MobileNetV3 the calibration story is dominated by discrimination collapse.
+
+Reading: the cross-model contrast is itself a finding — **architecture determines
+fragility**, and fragile models are where subgroup disparity emerges.
+
+Source: `results.csv` / `stats.csv`, `model=mobilenetv3_small`, `seed=0`;
+prediction spread from `results/predictions/isic2019_mobilenetv3_small_{base,p70_oneshot}_s0_test.csv`.
+
 ---
 
 ## Caveats and status
