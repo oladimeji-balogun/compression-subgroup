@@ -64,9 +64,12 @@ MobileNetV3-S 70% one-shot seed 0 (collapse, ECE 0.179 → 0.070). Visual mechan
 **F11** (direction flips) and **F12/F3** (collapse). **Supplement.**
 
 ## Figure S4 — Subgroup size vs ΔAUROC  *(supplement)*
-ΔAUROC against subgroup test positives, all settings × seeds. Spearman ρ = −0.20 (p 0.02,
-ResNet18) and −0.05 (p 0.59, MobileNetV3-S). **Contradicts H1's size prediction** (smaller
-groups do not lose more; weak opposite sign for ResNet18). PROJECT_PLAN §17 figure.
+ΔAUROC against subgroup test positives, all settings × seeds. Spearman ρ = −0.20
+(ResNet18) and −0.05 (MobileNetV3-S). **Contradicts H1's size prediction** (smaller
+groups do not lose more; weak opposite sign for ResNet18). The nominal p-values (0.02,
+0.59) treat 135 points as independent, but they are 5 subgroups repeated over settings
+and seeds, so the ResNet18 value should **not** be read as significant; the figure shows
+ρ only. PROJECT_PLAN §17 figure.
 **Supplement.**
 
 ## Figure S5 — Prediction collapse at 4-bit, MobileNetV3-S  *(supplement)*

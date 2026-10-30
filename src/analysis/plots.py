@@ -307,7 +307,7 @@ def fig_calibration_by_seed(ece: pd.DataFrame, auroc: pd.DataFrame) -> plt.Figur
 F5_LABEL_POS: dict[tuple[str, str], tuple[float, float, str, str]] = {
     ("resnet18", "base"): (0, 5, "center", "bottom"),
     ("resnet18", "q8"): (3, 5, "left", "bottom"),
-    ("resnet18", "q6"): (-3, 5, "right", "bottom"),
+    ("resnet18", "q6"): (3, -5, "left", "top"),
     ("resnet18", "q4"): (0, -6, "center", "top"),
     ("mobilenetv3_small", "base"): (-4, 4, "right", "bottom"),
     ("mobilenetv3_small", "q8"): (5, -4, "left", "top"),

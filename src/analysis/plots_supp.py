@@ -207,9 +207,11 @@ def fig_size_vs_degradation(joined: pd.DataFrame,
                             zip(groups["group_value"], groups["n_pos"])])
         ax.set_xlim(-0.6, len(xpos) - 0.4)
         ax.set_xlabel("subgroup / test positives (by size)")
+        # p is omitted on purpose: the points are not independent (5 subgroups repeated
+        # over settings and seeds), so a p-value would overstate significance.
         r, p, n = rho[model]
         _panel_label(ax, f"({'ab'[c]}) {MODEL_LABELS[model]}\n"
-                         f"Spearman ρ = {_minus(r)}, p = {p:.2f}")
+                         f"Spearman ρ = {_minus(r)}")
     axes[0].set_ylabel("subgroup ΔAUROC (− = worse)")
     handles = [Line2D([], [], marker=MODEL_STYLE[m]["marker"], color=MODEL_STYLE[m]["color"],
                       markerfacecolor="none", linestyle="none", markersize=3.5,

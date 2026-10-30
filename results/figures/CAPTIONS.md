@@ -165,7 +165,8 @@ between test positives and ΔAUROC (scipy): ResNet18 ρ = −0.20, p = 0.02; Mob
 ρ = −0.05, p = 0.59 (pooled ρ = −0.10, p = 0.095). H1 predicts ρ > 0 (smaller groups lose
 more); the data show no such effect, and for ResNet18 a weak effect in the opposite
 direction. Points are not independent (shared settings, seeds and only five distinct
-sizes), so p-values are indicative only.
+sizes), so the nominal p-values overstate significance and are not shown in the figure;
+the ResNet18 value in particular should not be read as significant.
 
 ## Figure S5 — `S5_prediction_collapse_q4.{pdf,png}`
 
