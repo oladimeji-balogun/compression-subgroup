@@ -156,6 +156,81 @@ def most_typical_seed(spread: pd.DataFrame, cols: list[str]) -> int:
     return int(score.idxmin())
 
 
+COMPRESSED: list[str] = [s for s in SETTINGS if s != "base"]
+# Heatmap columns (Fig. S1/S8): overall first, then the five subgroups.
+HEATMAP_COLS: list[tuple[str, str]] = [("overall", "all")] + SUBGROUPS
+
+
+def seed_deltas(stats: pd.DataFrame, metric: str, group_type: str = "overall") -> pd.DataFrame:
+    """Per-seed degradation rows (compressed − same-seed baseline) from stats.csv.
+
+    Returns one row per model, setting, seed and group with ``point``, ``ci_low``,
+    ``ci_high`` and ``excludes_zero``; no aggregation, so every seed stays visible.
+    """
+    d = stats[(stats["kind"] == "degradation") & (stats["metric"] == metric)
+              & (stats["group_type"] == group_type)]
+    cols = ["model", "setting", "seed", "group_type", "group_value", "point", "ci_low",
+            "ci_high", "excludes_zero"]
+    return d[cols].sort_values(["model", "setting", "seed"]).reset_index(drop=True)
+
+
+def heatmap_matrix(stats: pd.DataFrame, model: str,
+                   metric: str = "auroc") -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Seed-mean degradation and consistent-k per compressed setting × group.
+
+    Returns ``(mean, k)``: both indexed by :data:`COMPRESSED` (rows) with columns
+    ``group_value`` of :data:`HEATMAP_COLS` (``all``, ``F``, ``M``, ``<40``, ``40-65``,
+    ``>65``). ``k`` is the :func:`_consistent_k` count over seeds.
+    """
+    parts = [degradation_summary(stats, gt) for gt in ("overall", "sex", "age_group")]
+    d = pd.concat(parts)
+    d = d[(d["model"] == model) & (d["metric"] == metric)]
+    cols = [gv for _, gv in HEATMAP_COLS]
+    mean = d.pivot(index="setting", columns="group_value", values="point_mean")
+    k = d.pivot(index="setting", columns="group_value", values="k_sig")
+    return mean.reindex(index=COMPRESSED, columns=cols), k.reindex(index=COMPRESSED,
+                                                                   columns=cols)
+
+
+def size_vs_degradation(results: pd.DataFrame, stats: pd.DataFrame,
+                        metric: str = "auroc") -> pd.DataFrame:
+    """Join subgroup test positives (results.csv) to subgroup degradation (stats.csv).
+
+    One row per model, compressed setting, seed and subgroup (overall excluded), with
+    ``n``, ``n_pos`` from the compressed run's results row and ``point`` (degradation).
+    """
+    d = stats[(stats["kind"] == "degradation") & (stats["metric"] == metric)
+              & (stats["group_type"] != "overall")]
+    keys = ["model", "setting", "seed", "group_type", "group_value"]
+    r = results[results["group_type"] != "overall"][keys + ["n", "n_pos"]]
+    out = d[keys + ["point", "excludes_zero"]].merge(r, on=keys, how="left",
+                                                     validate="one_to_one")
+    return out.sort_values(keys).reset_index(drop=True)
+
+
+def delta_vs_baseline(results: pd.DataFrame, stats: pd.DataFrame,
+                      metric: str = "ece") -> pd.DataFrame:
+    """Per-seed overall degradation joined to that seed's logged baseline value.
+
+    Adds ``base_value`` (the same-seed baseline's overall ``metric`` in results.csv) to
+    every :func:`seed_deltas` row, so the change can be read against where it started.
+    """
+    d = seed_deltas(stats, metric, "overall")
+    b = results[(results["group_type"] == "overall") & (results["setting"] == "base")]
+    b = b[["model", "seed", metric]].rename(columns={metric: "base_value"})
+    return d.merge(b, on=["model", "seed"], how="left", validate="many_to_one")
+
+
+def tradeoff_summary(results: pd.DataFrame) -> pd.DataFrame:
+    """Overall AUROC mean/min/max over seeds with nominal size and sparsity (Fig. F5)."""
+    o = results[results["group_type"] == "overall"]
+    g = o.groupby(["model", "setting"]).agg(
+        auroc_mean=("auroc", "mean"), auroc_min=("auroc", "min"),
+        auroc_max=("auroc", "max"), size_mb=("model_size_mb", "first"),
+        sparsity=("sparsity", "mean"), n_seeds=("seed", "nunique"))
+    return g.reset_index()
+
+
 def build_main_table(summary: pd.DataFrame, overall_deg: pd.DataFrame) -> pd.DataFrame:
     """T1: one row per setting, AUROC/ECE (mean ± std) per model, plus k/3 for ΔAUROC."""
     k = overall_deg[overall_deg["metric"] == "auroc"][["model", "setting", "k_sig"]]

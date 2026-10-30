@@ -12,8 +12,10 @@ import pandas as pd
 import pytest
 
 from src.analysis.aggregate import (
-    SETTING_LABELS, SETTINGS, SUBGROUPS, _consistent_k, auroc_seed_summary, build_main_table,
-    load_results, load_stats, most_typical_seed, subgroup_drops,
+    COMPRESSED, HEATMAP_COLS, SETTING_LABELS, SETTINGS, SUBGROUPS, _consistent_k,
+    auroc_seed_summary, build_main_table, delta_vs_baseline, heatmap_matrix, load_results,
+    load_stats, most_typical_seed, seed_deltas, size_vs_degradation, subgroup_drops,
+    tradeoff_summary,
 )
 
 
@@ -136,3 +138,78 @@ def test_most_typical_seed_picks_seed_closest_to_the_mean() -> None:
 def test_most_typical_seed_ties_go_to_lowest_seed() -> None:
     spread = pd.DataFrame([{"setting": "base", "seed": s, "x": 0.2} for s in (0, 1, 2)])
     assert most_typical_seed(spread, ["x"]) == 0
+
+
+def _deg(model: str, setting: str, seed: int, gt: str, gv: str, point: float,
+         sig: bool = True, metric: str = "auroc") -> dict[str, object]:
+    """One stats.csv degradation row."""
+    return {"kind": "degradation", "metric": metric, "model": model, "setting": setting,
+            "seed": seed, "group_type": gt, "group_value": gv, "point": point,
+            "ci_low": point - 0.01, "ci_high": point + 0.01, "excludes_zero": sig}
+
+
+def _full_stats(model: str = "resnet18") -> pd.DataFrame:
+    """Degradation rows for every compressed setting × group × seed (point = −0.01·seed)."""
+    rows = [_deg(model, s, seed, gt, gv, -0.01 * (seed + 1))
+            for s in COMPRESSED for seed in (0, 1, 2) for gt, gv in HEATMAP_COLS]
+    return pd.DataFrame(rows)
+
+
+def test_seed_deltas_keeps_every_seed_for_one_metric_and_group() -> None:
+    st = pd.concat([_full_stats(), pd.DataFrame([_deg("resnet18", "q4", 0, "overall", "all",
+                                                      0.2, metric="ece")])])
+    d = seed_deltas(st, "auroc")
+    assert len(d) == len(COMPRESSED) * 3
+    assert set(d["group_value"]) == {"all"}
+    assert d[(d["setting"] == "q4")]["point"].tolist() == pytest.approx([-0.01, -0.02, -0.03])
+    assert seed_deltas(st, "ece")["point"].tolist() == [0.2]
+
+
+def test_heatmap_matrix_shape_order_mean_and_k() -> None:
+    st = _full_stats()
+    # Make one cell mixed-sign: q4 / >65 seeds +0.1, −0.1, −0.1 (all significant).
+    m = (st["setting"] == "q4") & (st["group_value"] == ">65")
+    st.loc[m, "point"] = [0.1, -0.1, -0.1]
+    mean, k = heatmap_matrix(st, "resnet18")
+    assert list(mean.index) == COMPRESSED
+    assert list(mean.columns) == [gv for _, gv in HEATMAP_COLS]
+    assert mean.loc["q8", "all"] == pytest.approx(-0.02)
+    assert k.loc["q8", "all"] == 3
+    assert mean.loc["q4", ">65"] == pytest.approx(-0.1 / 3)
+    assert k.loc["q4", ">65"] == 2   # opposite-sign seed does not count
+
+
+def test_size_vs_degradation_joins_n_pos_per_subgroup_and_drops_overall() -> None:
+    st = _full_stats()
+    res = pd.DataFrame([{"model": "resnet18", "setting": s, "seed": seed, "group_type": gt,
+                         "group_value": gv, "n": 100 + i, "n_pos": 10 + i}
+                        for s in COMPRESSED for seed in (0, 1, 2)
+                        for i, (gt, gv) in enumerate(HEATMAP_COLS)])
+    j = size_vs_degradation(res, st)
+    assert len(j) == len(COMPRESSED) * 3 * len(SUBGROUPS)
+    assert "overall" not in set(j["group_type"])
+    assert j["n_pos"].notna().all()
+    r = j[(j["setting"] == "q4") & (j["seed"] == 2) & (j["group_value"] == "<40")].iloc[0]
+    assert (r["n_pos"], r["point"]) == (13, pytest.approx(-0.03))
+
+
+def test_delta_vs_baseline_attaches_same_seed_baseline_value() -> None:
+    st = pd.DataFrame([_deg("resnet18", "q4", s, "overall", "all", p, metric="ece")
+                       for s, p in ((0, 0.1), (1, -0.05))])
+    res = pd.DataFrame([{"model": "resnet18", "setting": "base", "seed": s,
+                         "group_type": "overall", "group_value": "all", "ece": e}
+                        for s, e in ((0, 0.2), (1, 0.15))])
+    d = delta_vs_baseline(res, st, "ece").set_index("seed")
+    assert d.loc[0, "base_value"] == 0.2 and d.loc[1, "base_value"] == 0.15
+    assert d.loc[1, "point"] == -0.05
+
+
+def test_tradeoff_summary_mean_min_max_size_and_sparsity() -> None:
+    res = pd.DataFrame([{"model": "resnet18", "setting": "q4", "seed": s,
+                         "group_type": "overall", "group_value": "all", "auroc": a,
+                         "model_size_mb": 5.6, "sparsity": 0.0}
+                        for s, a in ((0, 0.80), (1, 0.79), (2, 0.82))])
+    t = tradeoff_summary(res).iloc[0]
+    assert t["auroc_mean"] == pytest.approx(0.80333, abs=1e-4)
+    assert (t["auroc_min"], t["auroc_max"], t["size_mb"], t["n_seeds"]) == (0.79, 0.82,
+                                                                             5.6, 3)

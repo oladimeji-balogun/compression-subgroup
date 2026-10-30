@@ -42,6 +42,45 @@ def auroc(y_true: np.ndarray, p: np.ndarray) -> float:
     return float(roc_auc_score(y_true, np.asarray(p)))
 
 
+def _bin_index(p: np.ndarray, n_bins: int) -> np.ndarray:
+    """Equal-width bin index in ``[0, n_bins)`` per probability (shared by ECE/reliability).
+
+    The right edge (p = 1.0) is clipped into the last bin.
+    """
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    return np.clip(np.digitize(p, edges[1:-1], right=False), 0, n_bins - 1)
+
+
+def reliability_curve(y_true: np.ndarray, p: np.ndarray,
+                      n_bins: int = ECE_BINS) -> pd.DataFrame:
+    """Per-bin reliability (calibration) curve with the same binning as :func:`ece`.
+
+    Args:
+        y_true: Ground-truth 0/1 labels, shape ``(n,)``.
+        p: Predicted positive-class probabilities, shape ``(n,)``.
+        n_bins: Number of equal-width bins on [0, 1] (default 15, as for ECE).
+
+    Returns:
+        One row per bin (``n_bins`` rows) with ``bin_low``, ``bin_high``, ``mean_p``
+        (mean predicted probability), ``frac_pos`` (observed positive rate) and
+        ``count``. ``mean_p``/``frac_pos`` are ``nan`` for empty bins. The ECE equals
+        ``sum(count / n * |mean_p - frac_pos|)`` over non-empty bins.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    p = np.asarray(p, dtype=float)
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    idx = _bin_index(p, n_bins)
+    rows = []
+    for b in range(n_bins):
+        mask = idx == b
+        count = int(mask.sum())
+        rows.append({"bin_low": float(edges[b]), "bin_high": float(edges[b + 1]),
+                     "mean_p": float(p[mask].mean()) if count else float("nan"),
+                     "frac_pos": float(y_true[mask].mean()) if count else float("nan"),
+                     "count": count})
+    return pd.DataFrame(rows)
+
+
 def ece(y_true: np.ndarray, p: np.ndarray, n_bins: int = ECE_BINS) -> float:
     """Expected calibration error with equal-width probability bins (Section 7.3).
 
@@ -62,9 +101,7 @@ def ece(y_true: np.ndarray, p: np.ndarray, n_bins: int = ECE_BINS) -> float:
     n = len(y_true)
     if n == 0:
         return float("nan")
-    edges = np.linspace(0.0, 1.0, n_bins + 1)
-    # Bin index per sample; clip the right edge into the last bin.
-    idx = np.clip(np.digitize(p, edges[1:-1], right=False), 0, n_bins - 1)
+    idx = _bin_index(p, n_bins)
     total = 0.0
     for b in range(n_bins):
         mask = idx == b

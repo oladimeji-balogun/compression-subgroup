@@ -9,6 +9,11 @@ point estimates with their bootstrap CIs, not alone.
 **UPDATE:** ISIC ResNet18 is now replicated across seeds {0,1,2} — see **F8** for the
 seed-averaged verdict, which supersedes the single-seed significance claims in F1–F4.
 
+**CORRECTION (2026-10-30):** the calibration (H2) claims in F2, F5, F6, F8 and F9 are
+**superseded by F11**: ECE changes are large but their direction depends on the training
+seed, so "compression degrades calibration" is not supported. **F12** adds a floor-effect
+reading of the subgroup collapse in F9/F10.
+
 - Dataset: ISIC 2019, melanoma (`MEL==1`) vs rest, test split (3,619 images; 647 pos).
 - Model: ResNet18, ImageNet-pretrained, full fine-tune, select best val AUROC.
 - Compression: simulated per-channel weight quantization (no retrain); global
@@ -68,6 +73,9 @@ Reading: AUROC degradation under q4 is **statistically uneven across age** (supp
 H1), though the direction is nuanced — see F3.
 
 ## F2. Calibration degrades far more than discrimination, and for every subgroup (H2)
+
+> **SUPERSEDED by F11.** Seed 0 only. Seeds 1 and 2 give ΔECE −0.047 and −0.040 for
+> ResNet18 q4, so this headline does not replicate.
 
 Paired bootstrap, q4 vs baseline, ECE degradation (comp − base); positive = worse:
 
@@ -149,6 +157,10 @@ Takeaway for the paper: worth a sentence in Methods/Limitations — standard AUR
 selection yields a poorly-calibrated baseline, which is itself part of the motivation
 (compression then degrades an already-miscalibrated model).
 
+> **SUPERSEDED by F11** (the parenthetical "compression then degrades" claim). The
+> epoch-dependence of baseline ECE stands and is the likely reason baseline ECE varies so
+> much across seeds (F11, Fig. S6).
+
 Source: `scripts/tune_baseline.py` (validation-only sweep; wrote no checkpoints/results).
 
 ## F6. Damage scales with compression strength (H3 — confirmed on seed 0)
@@ -167,6 +179,10 @@ Full ISIC ResNet18 seed-0 matrix, overall test, degradation vs baseline (95% CI;
 8-bit and 6-bit are effectively free on AUROC; **4-bit is where discrimination
 collapses**. Calibration degrades earlier and monotonically (q6 already +0.036 ECE while
 AUROC is still intact) — reinforces H2: ECE breaks before AUROC.
+
+> **SUPERSEDED by F11** (the "ECE degrades earlier and monotonically" sentence). Seed 0
+> only; for seeds 1/2 q6 ΔECE is +0.006/−0.009 and q4 is −0.047/−0.040. The AUROC part
+> of F6 (4-bit cliff, monotonic one-shot damage) replicates (F8).
 
 **One-shot pruning** (no fine-tune) — clean monotonic degradation with sparsity:
 
@@ -230,6 +246,10 @@ significance claims.**
 - **p70_oneshot AUROC degradation** (mean −0.023) — one-shot pruning damage is real.
 - **ECE degradation** for q4, q6 and all pruning settings is significant in **3/3** seeds.
   **H2 is the most robust result in the study.**
+  > **SUPERSEDED by F11 — this count was wrong.** It counted significant seeds regardless
+  > of direction. Counting only same-direction significant seeds (`_consistent_k`), every
+  > ResNet18 setting is ≤2/3, and the changes are of mixed sign (e.g. q4 +0.124 / −0.047 /
+  > −0.040).
 - **F7 holds:** fine-tuned pruning stays ≈/above baseline (≈0.875) while one-shot
   degrades monotonically — the recovery-is-the-fine-tune story replicates.
 
@@ -247,9 +267,14 @@ significant in **2/3** seeds for the pruning settings (e.g. `40-65 − >65`, `<4
 exists even where AUROC unevenness does not — but at 2/3 it is not yet a firm claim;
 needs the other models/dataset to confirm.
 
-**Net verdict (ISIC ResNet18, replicated):** H2 strongly supported; H3 supported
+**Net verdict (ISIC ResNet18, replicated):** ~~H2 strongly supported~~; H3 supported
 (q4 cliff, one-shot pruning monotonic); H1 weak/unsupported on AUROC, suggestive on ECE.
-The headline is calibration: compression degrades ECE robustly and more than AUROC.
+~~The headline is calibration: compression degrades ECE robustly and more than AUROC.~~
+
+> **Corrected net verdict (see F11):** H2 is **not supported as stated** — the
+> calibration effect of compression is large but **seed-dependent in direction**. H3
+> supported on AUROC. H1 weak/unsupported on AUROC. The "partial support for H1 via
+> calibration" above should be read with the same seed-dependence caveat.
 
 ## F9. MobileNetV3-small is far more fragile, and its failure is uneven (D4 confirmed; H1 signal — seed 0 only)
 
@@ -296,6 +321,9 @@ prevalence score as "well calibrated" while carrying almost no information. ECE 
 therefore be read **alongside AUROC** (and Brier), never alone, and the paper should state
 this failure mode. H2 ("compression degrades calibration") holds cleanly for ResNet18;
 for MobileNetV3 the calibration story is dominated by discrimination collapse.
+
+> **SUPERSEDED by F11** ("H2 holds cleanly for ResNet18" is wrong across seeds). The ECE
+> trap for collapsed models stands and is confirmed in F10.
 
 Reading: the cross-model contrast is itself a finding — **architecture determines
 fragility**, and fragile models are where subgroup disparity emerges.
@@ -356,6 +384,100 @@ moderate support, not as a firm disparity.
 0.143) barely moves for the same reason. Neither metric flags collapse alone; AUROC must
 accompany them.
 
+## F11. Correction: calibration effects are large but seed-dependent in direction (H2)
+
+**Corrects F2, F6 (ECE sentence) and F8 (ECE bullet and net verdict).** F8 counted a
+setting as "significant in 3/3 seeds" whenever each seed's ECE CI excluded zero, even
+when the seeds moved in **opposite directions**. Counting only seeds that are significant
+AND agree in sign with the majority (`_consistent_k` in `src/analysis/aggregate.py`), the
+picture changes.
+
+Overall test ΔECE per seed (compressed − same-seed baseline; positive = worse
+calibration). Source: `results/stats.csv`, kind=degradation, metric=ece, group=overall
+(bootstrap point estimate). k = same-sign significant seeds.
+
+| setting | ResNet18 s0 / s1 / s2 | mean | k | MobileNetV3-S s0 / s1 / s2 | mean | k |
+|---|---|---|---|---|---|---|
+| q8 | −0.002 / −0.003 / −0.000 | −0.001 | 2 | +0.017 / +0.043 / +0.021 | **+0.027** | **3** |
+| q6 | +0.036 / +0.006 / −0.009 | +0.011 | 2 | −0.026 / +0.088 / +0.014 | +0.025 | 2 |
+| q4 | **+0.124** / −0.047 / −0.040 | +0.012 | 2 | −0.104 / +0.060 / +0.031 | −0.005 | 1 |
+| p30 | −0.057 / −0.070 / +0.014 | −0.038 | 2 | −0.049 / −0.079 / +0.018 | −0.037 | 2 |
+| p50 | −0.049 / −0.067 / +0.018 | −0.033 | 2 | −0.022 / −0.059 / +0.042 | −0.013 | 2 |
+| p70 | −0.038 / −0.055 / +0.028 | −0.022 | 2 | +0.039 / −0.007 / +0.094 | +0.042 | 2 |
+| p30_oneshot | −0.003 / −0.007 / +0.008 | −0.001 | 2 | −0.003 / +0.010 / −0.026 | −0.006 | 1 |
+| p50_oneshot | −0.030 / −0.014 / +0.023 | −0.007 | 2 | −0.043 / +0.035 / +0.133 | +0.042 | 2 |
+| p70_oneshot | −0.046 / −0.097 / +0.064 | −0.026 | 2 | −0.107 / −0.105 / −0.015 | −0.076 | 2 |
+
+(Recomputed from `stats.csv` by `scripts/make_figures.py` on 2026-10-30; matches the
+values above. MobileNetV3-S p70_oneshot is the collapse artifact of F9/F10.)
+
+- **H2 as "compression degrades calibration" is NOT supported.** Only one of 18
+  model × setting cells (MobileNetV3-S q8, mean +0.027) is worse in all three seeds.
+  ResNet18 has no setting at 3/3. Mean changes are small and of mixed sign.
+- **The ECE changes are not small per seed.** They reach ±0.13, larger than many
+  AUROC changes, but **their direction depends on the training seed**. A single-seed audit
+  can reach the opposite conclusion: seed 0 alone gave ResNet18 q4 ΔECE +0.124, which
+  produced the earlier headline (F2); seeds 1 and 2 give −0.047 and −0.040.
+- **AUROC degradation, in contrast, is consistent across seeds** wherever it is
+  non-trivial: ResNet18 q4 −0.057/−0.075/−0.076 (3/3), p70_oneshot −0.023/−0.019/−0.027
+  (3/3); MobileNetV3-S q6, q4, p70, p50_oneshot, p70_oneshot all 3/3 (Fig. F4).
+- **Likely source:** baseline ECE itself varies a lot across seeds (ResNet18 0.200 /
+  0.194 / 0.103; MobileNetV3-S 0.179 / 0.218 / 0.089) while baseline AUROC does not
+  (std 0.005 / 0.004), consistent with the epoch-dependence of calibration in F5. The seed
+  with the best-calibrated baseline (seed 2) gets worse in most settings (ResNet18 6/9,
+  MobileNetV3-S 7/9 settings with ΔECE > 0). The other seeds are mixed: seeds 0 and 1
+  worsen in 2/9 and 1/9 settings (ResNet18) and 2/9 and 5/9 (MobileNetV3-S), so
+  MobileNetV3-S seed 1, the worst-calibrated baseline (0.218), still worsens in a
+  majority of settings, which does not fit a simple regression-toward-typical pattern. The rank
+  correlation between a seed's baseline ECE and its ΔECE is negative but weak and not
+  significant (Spearman ρ −0.31, p 0.12 ResNet18; −0.20, p 0.32 MobileNetV3-S; n = 27
+  each; pooled −0.25, p 0.07; points share 3 baselines per model so p is optimistic).
+  Suggestive of regression toward a typical calibration level, not established (Fig. S7).
+- The ECE subgroup contrasts in F8 ("partial support for H1 via calibration") and T2b
+  inherit this caveat: they pass a ≥2/3 criterion but the underlying ECE changes are not
+  directionally stable.
+
+Implication for the paper: report calibration as a **seed-dependent, unstable** effect of
+compression, which is itself a methodological finding (audits must replicate over
+training seeds and read ECE with AUROC). Do not claim calibration degrades more than
+AUROC. Figures: F4, S3, S6, S7, S8.
+
+## F12. Floor effect in subgroup collapse (H1 interpretation)
+
+Source: `results.csv` subgroup AUROC, MobileNetV3-S, seed means (Fig. F2), confirmed by
+`scripts/make_figures.py` ("F12 check").
+
+| age group | baseline | P70 one-shot | drop | Q4 | drop |
+|---|---|---|---|---|---|
+| <40 (50 pos) | 0.768 | 0.595 | −0.173 | 0.653 | −0.115 |
+| 40-65 | 0.853 | 0.582 | −0.271 | 0.592 | −0.261 |
+| >65 | **0.905** | 0.559 | **−0.346** | 0.655 | −0.250 |
+
+(Sex at P70 one-shot: F 0.857 → 0.557, −0.300; M 0.876 → 0.600, −0.276. All five
+subgroups end at 0.557–0.600.)
+
+- At P70 one-shot, >65 loses the most AUROC (−0.35) and <40 the least (−0.17), but after
+  collapse **all subgroups end at a similar near-chance level (0.56–0.60)**. >65 started
+  highest (0.905) and <40 lowest (0.768). The baseline gap between them (0.137) accounts
+  for about 80% of the difference in their drops (0.173); their end points differ by only
+  0.036. So the larger drop for older patients **largely reflects falling from a higher
+  baseline to the same floor, not targeted harm**.
+- Not entirely: per seed, >65 ends slightly *below* <40 in seeds 0 and 1 (0.526 / 0.517
+  vs 0.591 / 0.585) and above it in seed 2 (0.635 vs 0.608). A small residual may exist
+  but is within seed noise.
+- At Q4 (Fig. F2a) the older-patients-lose-most pattern does **not** appear: F (−0.266)
+  and 40-65 (−0.262) drop most, >65 −0.250. <40 again drops least (−0.115), again from
+  the lowest baseline; all groups end at 0.59–0.66.
+- The T2 contrasts (`<40 − >65` +0.171, `M − >65` +0.069, 2/3 seeds) remain true
+  statistically but should be read with this floor effect: they measure differences in
+  how far groups fell, not differences in where they ended.
+- Related, and against H1's size prediction: across all compressed runs, smaller
+  subgroups do **not** lose more. For ResNet18 the smallest group (<40, 50 positives) has
+  the smallest median change (+0.001 vs −0.001 to −0.003); for MobileNetV3-S the medians
+  are similar across groups (−0.026 to −0.035). Spearman(n_pos, ΔAUROC) is −0.20 (p 0.02) for ResNet18 and
+  −0.05 (p 0.59) for MobileNetV3-S, i.e. null or the opposite sign to H1 (Fig. S4). n_pos
+  takes only 5 distinct values and points are not independent, so treat p as indicative.
+
 ---
 
 ## Caveats and status
@@ -382,6 +504,7 @@ accompany them.
 - Per-subgroup H3 trends (do the q4 cliff / p70 one-shot drop fall harder on some
   subgroups? the per-group stats rows are already in stats.csv, not yet summarised here).
 
-Status: ISIC is complete and replicated for **ResNet18 (F8)** and **MobileNetV3-small
+Status: calibration verdict corrected in **F11**; subgroup-collapse floor effect in
+**F12**. ISIC is complete and replicated for **ResNet18 (F8)** and **MobileNetV3-small
 (F10)**: 2 models × 10 settings × 3 seeds = 60 runs. Not run: DeiT-Tiny and NIH
 ChestX-ray14. Baseline NOT retuned (D17/F5).

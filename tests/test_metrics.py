@@ -17,6 +17,7 @@ from src.evaluation.metrics import (
     auroc,
     brier,
     ece,
+    reliability_curve,
     subgroup_metrics,
 )
 from src.utils.results_log import RESULTS_COLUMNS, append_results
@@ -50,6 +51,34 @@ def test_ece_known_value() -> None:
     y = np.array([0, 0])
     p = np.array([1.0, 1.0])  # predicts positive with full confidence, both negative
     assert ece(y, p) == pytest.approx(1.0)
+
+
+def test_reliability_curve_known_values() -> None:
+    """Hand-checked bins with n_bins=4 (edges 0, .25, .5, .75, 1)."""
+    y = np.array([0, 1, 0, 1, 1, 1])
+    p = np.array([0.10, 0.20, 0.60, 0.70, 0.90, 1.0])  # p=1.0 joins the last bin
+    rc = reliability_curve(y, p, n_bins=4)
+    assert list(rc["count"]) == [2, 0, 2, 2]
+    assert rc["bin_low"].tolist() == [0.0, 0.25, 0.5, 0.75]
+    assert rc.loc[0, "mean_p"] == pytest.approx(0.15)
+    assert rc.loc[0, "frac_pos"] == pytest.approx(0.5)
+    assert math.isnan(rc.loc[1, "mean_p"]) and math.isnan(rc.loc[1, "frac_pos"])
+    assert rc.loc[2, "mean_p"] == pytest.approx(0.65)
+    assert rc.loc[2, "frac_pos"] == pytest.approx(0.5)
+    assert rc.loc[3, "mean_p"] == pytest.approx(0.95)
+    assert rc.loc[3, "frac_pos"] == pytest.approx(1.0)
+
+
+def test_reliability_curve_reproduces_ece() -> None:
+    """Same binning as ece: the count-weighted |gap| over bins equals ece()."""
+    rng = np.random.default_rng(1)
+    p = rng.uniform(0, 1, 500)
+    y = (rng.uniform(0, 1, 500) < p ** 2).astype(int)
+    rc = reliability_curve(y, p)
+    assert len(rc) == 15 and rc["count"].sum() == 500
+    occ = rc[rc["count"] > 0]
+    gap = (occ["count"] / 500 * (occ["mean_p"] - occ["frac_pos"]).abs()).sum()
+    assert gap == pytest.approx(ece(y, p))
 
 
 def test_brier_known_value() -> None:
