@@ -1,0 +1,3 @@
+model,setting,metric,contrast,mean diff,k/3
+MobileNetV3-S,P 70% one-shot,AUROC,<40 - >65,+0.171,2/3
+MobileNetV3-S,P 70% one-shot,AUROC,M - >65,+0.069,2/3

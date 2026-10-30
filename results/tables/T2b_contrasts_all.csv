@@ -1,0 +1,48 @@
+model,setting,metric,contrast,mean diff,k/3
+MobileNetV3-S,P 30% one-shot,ECE,F - >65,+0.018,2/3
+MobileNetV3-S,P 30% one-shot,ECE,F - M,+0.016,2/3
+MobileNetV3-S,P 30% one-shot,ECE,M - 40-65,-0.014,2/3
+MobileNetV3-S,P 50% +FT,ECE,F - >65,+0.021,2/3
+MobileNetV3-S,P 50% +FT,ECE,F - M,+0.019,2/3
+MobileNetV3-S,P 50% +FT,ECE,M - 40-65,-0.012,2/3
+MobileNetV3-S,P 50% one-shot,ECE,F - 40-65,+0.024,2/3
+MobileNetV3-S,P 50% one-shot,ECE,F - M,+0.041,2/3
+MobileNetV3-S,P 70% +FT,ECE,40-65 - <40,-0.029,2/3
+MobileNetV3-S,P 70% +FT,ECE,<40 - >65,+0.031,2/3
+MobileNetV3-S,P 70% +FT,ECE,F - M,+0.020,2/3
+MobileNetV3-S,P 70% +FT,ECE,M - <40,-0.033,3/3
+MobileNetV3-S,P 70% one-shot,AUROC,<40 - >65,+0.171,2/3
+MobileNetV3-S,P 70% one-shot,AUROC,M - >65,+0.069,2/3
+MobileNetV3-S,P 70% one-shot,ECE,<40 - >65,-0.078,2/3
+MobileNetV3-S,P 70% one-shot,ECE,F - <40,+0.042,2/3
+MobileNetV3-S,Q 4-bit,ECE,40-65 - <40,+0.059,2/3
+MobileNetV3-S,Q 4-bit,ECE,M - <40,+0.039,2/3
+MobileNetV3-S,Q 6-bit,ECE,40-65 - >65,-0.031,2/3
+MobileNetV3-S,Q 6-bit,ECE,<40 - >65,-0.048,2/3
+MobileNetV3-S,Q 6-bit,ECE,M - >65,-0.034,2/3
+MobileNetV3-S,Q 8-bit,ECE,40-65 - >65,-0.018,2/3
+MobileNetV3-S,Q 8-bit,ECE,<40 - >65,-0.022,2/3
+MobileNetV3-S,Q 8-bit,ECE,F - >65,-0.016,2/3
+ResNet18,P 30% +FT,ECE,40-65 - <40,+0.024,2/3
+ResNet18,P 30% +FT,ECE,F - <40,+0.020,2/3
+ResNet18,P 30% +FT,ECE,M - 40-65,-0.016,2/3
+ResNet18,P 50% +FT,ECE,40-65 - <40,+0.019,2/3
+ResNet18,P 50% +FT,ECE,40-65 - >65,+0.020,2/3
+ResNet18,P 50% +FT,ECE,F - <40,+0.016,2/3
+ResNet18,P 50% +FT,ECE,F - >65,+0.018,2/3
+ResNet18,P 50% +FT,ECE,F - M,+0.013,2/3
+ResNet18,P 50% +FT,ECE,M - 40-65,-0.016,2/3
+ResNet18,P 70% +FT,ECE,40-65 - >65,+0.019,2/3
+ResNet18,P 70% +FT,ECE,F - >65,+0.018,2/3
+ResNet18,P 70% +FT,ECE,F - M,+0.013,2/3
+ResNet18,P 70% +FT,ECE,M - 40-65,-0.014,2/3
+ResNet18,P 70% one-shot,ECE,40-65 - >65,-0.022,2/3
+ResNet18,P 70% one-shot,ECE,<40 - >65,-0.025,2/3
+ResNet18,P 70% one-shot,ECE,F - >65,-0.017,2/3
+ResNet18,P 70% one-shot,ECE,M - >65,-0.020,2/3
+ResNet18,Q 6-bit,ECE,40-65 - >65,-0.007,2/3
+ResNet18,Q 6-bit,ECE,<40 - >65,-0.011,2/3
+ResNet18,Q 6-bit,ECE,F - <40,+0.005,2/3
+ResNet18,Q 6-bit,ECE,F - >65,-0.006,2/3
+ResNet18,Q 6-bit,ECE,M - <40,+0.004,2/3
+ResNet18,Q 6-bit,ECE,M - >65,-0.007,2/3
