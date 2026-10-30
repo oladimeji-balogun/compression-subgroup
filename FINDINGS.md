@@ -303,6 +303,59 @@ fragility**, and fragile models are where subgroup disparity emerges.
 Source: `results.csv` / `stats.csv`, `model=mobilenetv3_small`, `seed=0`;
 prediction spread from `results/predictions/isic2019_mobilenetv3_small_{base,p70_oneshot}_s0_test.csv`.
 
+## F10. MobileNetV3-small replication (seeds 0,1,2) — fragility robust, subgroup effect directional
+
+30 runs (10 settings × 3 seeds). Overall test, mean ± std. **Supersedes the seed-0
+significance claims in F9.**
+
+| setting | AUROC | ECE | Brier | ΔAUROC sig (of 3) |
+|---|---|---|---|---|
+| base | 0.865 ± 0.004 | 0.162 ± 0.066 | 0.143 | — |
+| q8 | 0.850 ± 0.026 | 0.189 ± 0.076 | 0.159 | 2/3 |
+| q6 | 0.806 ± 0.019 | 0.187 ± 0.107 | 0.167 | **3/3** |
+| q4 | 0.628 ± 0.109 | 0.157 ± 0.107 | 0.177 | **3/3** |
+| p30 | 0.867 ± 0.001 | 0.125 ± 0.017 | 0.127 | 0/3 |
+| p50 | 0.861 ± 0.001 | 0.149 ± 0.016 | 0.134 | 0/3 |
+| p70 | 0.836 ± 0.004 | 0.205 ± 0.019 | 0.159 | **3/3** |
+| p30_oneshot | 0.854 ± 0.006 | 0.155 ± 0.086 | 0.143 | 1/3 |
+| p50_oneshot | 0.753 ± 0.032 | 0.204 ± 0.060 | 0.178 | **3/3** |
+| p70_oneshot | 0.579 ± 0.045 | 0.084 ± 0.025 | 0.153 | **3/3** |
+
+**Robust (3/3 seeds):**
+- **Fragility (D4):** q6 (mean −0.059), q4 (−0.237), p50_oneshot (−0.112) and
+  p70_oneshot (−0.286) all degrade significantly in every seed. Compare ResNet18 q4
+  −0.069, p70_oneshot −0.023 (F8). MobileNetV3-small's q4 is also highly unstable across
+  seeds (AUROC std 0.109): how badly 4-bit breaks it depends on the training run.
+- **Fine-tune no longer rescues:** p70 with fine-tune degrades in 3/3 seeds (−0.029),
+  unlike ResNet18, where fine-tuned pruning matched or beat baseline (F7).
+
+**Subgroup effect — direction consistent, statistics moderate:**
+
+p70_oneshot AUROC degradation by age, per seed:
+
+| group | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| <40 | −0.181 | −0.183 | −0.159 |
+| 40-65 | −0.209 | −0.341 | −0.263 |
+| >65 | **−0.367** | **−0.394** | **−0.275** |
+
+- The **rank order holds in all 3 seeds**: `>65` loses the most, `<40` the least.
+- `<40 − >65` contrast: significant in **2/3** seeds (mean +0.171; per seed +0.186,
+  +0.211, +0.116). `M − >65`: 2/3 (mean +0.069).
+- **Does NOT replicate:** the F9 headline contrast `40-65 − >65` (+0.157 on seed 0) is
+  significant in only **1/3** seeds; in seeds 1–2 the 40-65 and >65 drops are close.
+- No AUROC subgroup contrast reaches 2/3 at any other setting.
+
+Honest reading: when a fragile model collapses, older patients are consistently hurt most
+and younger patients least, but only the extreme-age contrast (`<40` vs `>65`) has
+repeated statistical support, and it is 2/3, not 3/3. Report as consistent direction with
+moderate support, not as a firm disparity.
+
+**ECE/Brier caveat confirmed (F9):** p70_oneshot ECE (0.084) is *lower* than baseline
+(0.162) in every seed because predictions collapse toward the base rate. Brier (0.153 vs
+0.143) barely moves for the same reason. Neither metric flags collapse alone; AUROC must
+accompany them.
+
 ---
 
 ## Caveats and status
@@ -329,7 +382,6 @@ prediction spread from `results/predictions/isic2019_mobilenetv3_small_{base,p70
 - Per-subgroup H3 trends (do the q4 cliff / p70 one-shot drop fall harder on some
   subgroups? the per-group stats rows are already in stats.csv, not yet summarised here).
 
-Status: the full ISIC ResNet18 matrix is complete and **replicated across seeds {0,1,2}**
-(10 settings × 3 seeds = 30 runs). Seed-averaged verdict in F8. Remaining work: other
-models (MobileNetV3-small, DeiT-Tiny) and the second dataset (NIH ChestX-ray14). Baseline
-NOT retuned (D17/F5).
+Status: ISIC is complete and replicated for **ResNet18 (F8)** and **MobileNetV3-small
+(F10)**: 2 models × 10 settings × 3 seeds = 60 runs. Not run: DeiT-Tiny and NIH
+ChestX-ray14. Baseline NOT retuned (D17/F5).
