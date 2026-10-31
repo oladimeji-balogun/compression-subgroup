@@ -311,7 +311,7 @@ Most decisions were resolved on 2026-10-16 after verifying the real data files (
 ## 14. Status (update as you go)
 
 - [x] Repository skeleton and Poetry environment
-- [x] ISIC 2019 downloaded (images, ground truth, metadata) — citations in README still pending (pre-submission Task 9)
+- [x] ISIC 2019 downloaded (images, ground truth, metadata) — citations in README (copied from the ISIC data page, pre-submission Task 9)
 - [x] NIH ChestX-ray14 downloaded (112,120 PNGs, `Data_Entry_2017.csv`) — not used: NIH **dropped** (D18)
 - [x] Metadata explored: columns verified against real files, missing counts measured (ISIC: 384 missing sex, 437 missing age, 2,084 missing lesion_id, 17.9% MEL; NIH: Effusion 13,317 pos, 16 ages > 100)
 - [ ] Open decisions resolved (D1, D3–D18 settled; **D2 still open**) and configs authored (configs done)
@@ -340,7 +340,7 @@ Pre-submission fixes (2026-10-31; spec in `.agents/tasks/presubmission-fixes.md`
 - [x] Task 6: normalised subgroup loss table (floor-effect check) in FINDINGS F12
 - [x] Task 7: wording and Limitations in `FINDINGS.md`, plus the generated `ft0` result note (F4, F7)
 - [x] Task 8: plan and decision log updated to the real scope
-- [ ] Task 9: freeze, reproducibility check, README, tag `submission-v1`
+- [x] Task 9: freeze, reproducibility check, README, tag `submission-v1` (local tag, not pushed)
 
 ## 15. Decision log
 
