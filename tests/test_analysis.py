@@ -13,8 +13,10 @@ import pytest
 
 from src.analysis.aggregate import (
     COMPRESSED, HEATMAP_COLS, SETTING_LABELS, SETTINGS, SUBGROUPS, _consistent_k,
-    auroc_seed_summary, build_main_table, compression_only, delta_vs_baseline, heatmap_matrix, load_results,
-    load_stats, most_typical_seed, seed_deltas, size_vs_degradation, subgroup_drops,
+    auroc_seed_summary, build_main_table, compression_only, damaging_settings,
+    delta_vs_baseline, heatmap_matrix, load_results,
+    load_stats, most_typical_seed, normalised_loss, normalised_loss_summary, sample_std,
+    seed_deltas, seed_summary, size_vs_degradation, subgroup_drops,
     tradeoff_summary,
 )
 
@@ -223,6 +225,61 @@ def test_delta_vs_baseline_attaches_same_seed_baseline_value() -> None:
     d = delta_vs_baseline(res, st, "ece").set_index("seed")
     assert d.loc[0, "base_value"] == 0.2 and d.loc[1, "base_value"] == 0.15
     assert d.loc[1, "point"] == -0.05
+
+
+def test_sample_std_is_ddof_1_not_numpy_default() -> None:
+    x = pd.Series([0.32436, 0.1472, 0.06271])  # ResNet18 q4 ECE per seed (FINDINGS N4)
+    assert sample_std(x) == pytest.approx(0.13353, abs=1e-5)
+    assert sample_std(x) != pytest.approx(float(x.to_numpy().std()))  # ddof=0 differs
+
+
+def test_seed_summary_uses_sample_std() -> None:
+    res = pd.DataFrame([{"model": "resnet18", "setting": "q4", "seed": s,
+                         "group_type": "overall", "group_value": "all", "auroc": a,
+                         "ece": a, "brier": 0.1, "model_size_mb": 5.6, "sparsity": 0.0}
+                        for s, a in ((0, 0.80), (1, 0.90), (2, 0.85))])
+    r = seed_summary(res).iloc[0]
+    assert r["auroc_std"] == pytest.approx(0.05) and r["ece_std"] == pytest.approx(0.05)
+
+
+def _nl_rows(setting: str, aurocs: dict[int, float]) -> list[dict[str, object]]:
+    """Overall + subgroup results rows; every group gets the same AUROC per seed."""
+    return [{"model": "mobilenetv3_small", "setting": setting, "seed": seed,
+             "group_type": gt, "group_value": gv, "auroc": a}
+            for seed, a in aurocs.items()
+            for gt, gv in [("overall", "all")] + SUBGROUPS]
+
+
+def test_normalised_loss_uses_same_seed_baseline() -> None:
+    rows = _nl_rows("base", {0: 0.90, 1: 0.80, 2: 0.70})
+    rows += _nl_rows("p70_oneshot", {0: 0.60, 1: 0.65, 2: 0.70})
+    nl = normalised_loss(pd.DataFrame(rows), [("mobilenetv3_small", "p70_oneshot")])
+    o = nl[nl["group_value"] == "all"].set_index("seed")["frac_lost"]
+    assert o.tolist() == pytest.approx([0.75, 0.5, 0.0])  # 0.3/0.4, 0.15/0.3, 0/0.2
+    s = normalised_loss_summary(nl)
+    r = s[s["group_value"] == "all"].iloc[0]
+    assert (r["s0"], r["s2"]) == (pytest.approx(0.75), pytest.approx(0.0))
+    assert r["mean"] == pytest.approx(1.25 / 3)
+    assert r["n_guarded"] == 0
+
+
+def test_normalised_loss_guards_near_chance_baseline() -> None:
+    rows = _nl_rows("base", {0: 0.52, 1: 0.80, 2: 0.80})
+    rows += _nl_rows("q4", {0: 0.50, 1: 0.60, 2: 0.60})
+    nl = normalised_loss(pd.DataFrame(rows), [("mobilenetv3_small", "q4")])
+    o = nl[nl["group_value"] == "all"].set_index("seed")
+    assert bool(o.loc[0, "guarded"]) and pd.isna(o.loc[0, "frac_lost"])
+    s = normalised_loss_summary(nl)
+    r = s[s["group_value"] == "all"].iloc[0]
+    assert r["n_guarded"] == 1 and pd.isna(r["mean"])
+
+
+def test_damaging_settings_needs_negative_mean_and_3_of_3() -> None:
+    rows = [_deg("resnet18", "q4", s, "overall", "all", -0.05) for s in (0, 1, 2)]
+    rows += [_deg("resnet18", "p30", s, "overall", "all", 0.02) for s in (0, 1, 2)]
+    rows += [_deg("resnet18", "q6", s, "overall", "all", -0.01, sig=s > 0)
+             for s in (0, 1, 2)]
+    assert damaging_settings(pd.DataFrame(rows)) == [("resnet18", "q4")]
 
 
 def test_tradeoff_summary_mean_min_max_size_and_sparsity() -> None:

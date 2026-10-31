@@ -303,7 +303,8 @@ def fig_calibration_by_seed(ece: pd.DataFrame, auroc: pd.DataFrame) -> plt.Figur
     return fig
 
 
-# F5(a) bit-label offsets in points: (dx, dy, ha, va) per (model, setting).
+F5_WIDTH_CM = 8.0  # single panel, narrower than the 12.2 cm text width
+# F5 bit-label offsets in points: (dx, dy, ha, va) per (model, setting).
 F5_LABEL_POS: dict[tuple[str, str], tuple[float, float, str, str]] = {
     ("resnet18", "base"): (0, 5, "center", "bottom"),
     ("resnet18", "q8"): (3, 5, "left", "bottom"),
@@ -317,17 +318,15 @@ F5_LABEL_POS: dict[tuple[str, str], tuple[float, float, str, str]] = {
 
 
 def fig_size_vs_auroc(trade: pd.DataFrame) -> plt.Figure:
-    """Figure 5: overall AUROC vs nominal size (quantization) and vs sparsity (pruning).
+    """Figure 5: overall AUROC vs nominal model size under quantization (single panel).
 
     ``trade`` is :func:`~src.analysis.aggregate.tradeoff_summary` output (results.csv).
-    Marker = seed mean, error bar = seed min–max. (a) x = nominal MB (log), points joined
-    base → 8 → 6 → 4 bits. (b) x = measured sparsity; pruned models keep their float32
-    size, so MB would not move: filled markers + model line = with fine-tune, open
-    markers + dotted line = one-shot. Both start from the baseline at sparsity 0.
+    Marker = seed mean, error bar = seed min–max; x = nominal MB (log), points joined
+    base → 8 → 6 → 4 bits. Pruning is not shown: pruned models keep their float32 size,
+    and their AUROC is already in Figure 1(b, c).
     """
-    fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH_CM * CM, 6.0 * CM), sharey=True)
+    fig, ax = plt.subplots(figsize=(F5_WIDTH_CM * CM, 6.0 * CM))
     err_kw = {"elinewidth": 0.6, "capsize": 1.5, "capthick": 0.6}
-    ax = axes[0]
     ax.axhline(CHANCE, color="0.7", linewidth=0.6, linestyle=":", zorder=0)
     q_order = ["base", "q8", "q6", "q4"]
     q_text = {"base": "32", "q8": "8", "q6": "6", "q4": "4"}
@@ -351,39 +350,16 @@ def fig_size_vs_auroc(trade: pd.DataFrame) -> plt.Figure:
     ax.minorticks_off()
     ax.set_xlabel("nominal model size (MB, log scale)")
     ax.set_ylabel("test AUROC")
-    _panel_label(ax, "(a) Quantization (labels = bits)")
-
-    ax = axes[1]
-    ax.axhline(CHANCE, color="0.7", linewidth=0.6, linestyle=":", zorder=0)
-    for model in MODELS:
-        st = MODEL_STYLE[model]
-        for fam, filled, ls, dx in (("", True, st["linestyle"], -0.008),
-                                    ("_oneshot", False, ":", 0.008)):
-            order = ["base"] + [f"p{k}{fam}" for k in (30, 50, 70)]
-            t = trade[trade["model"] == model].set_index("setting").loc[order]
-            yerr = [t["auroc_mean"] - t["auroc_min"], t["auroc_max"] - t["auroc_mean"]]
-            ax.errorbar(t["sparsity"] + dx, t["auroc_mean"], yerr=yerr, color=st["color"],
-                        marker=st["marker"], markerfacecolor=st["color"] if filled else "white",
-                        markeredgewidth=0.9, linestyle=ls, markersize=3.8, linewidth=1.1,
-                        ecolor=st["color"], zorder=3, **err_kw)
-    ax.set_xlim(-0.05, 0.75)
-    ax.set_xticks([0, 0.3, 0.5, 0.7])
-    ax.set_xticklabels(["0", "30%", "50%", "70%"])
-    ax.set_xlabel("sparsity (size unchanged, nominal float32)")
-    _panel_label(ax, "(b) Pruning")
-    axes[0].set_ylim(0.45, 0.92)
-    axes[0].set_yticks([0.5, 0.6, 0.7, 0.8, 0.9])
+    _panel_label(ax, "Quantization (labels = bits)")
+    ax.set_ylim(0.45, 0.92)
+    ax.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9])
 
     handles = [Line2D([], [], color=MODEL_STYLE[m]["color"], marker=MODEL_STYLE[m]["marker"],
                       linestyle=MODEL_STYLE[m]["linestyle"], markersize=3.8, linewidth=1.1,
                       label=MODEL_LABELS[m]) for m in MODELS]
-    handles += [Line2D([], [], color="0.3", marker="o", markerfacecolor="0.3",
-                       linestyle="-", markersize=3.8, label="+ fine-tune"),
-                Line2D([], [], color="0.3", marker="o", markerfacecolor="white",
-                       linestyle=":", markersize=3.8, label="one-shot"),
-                Line2D([], [], color="0.3", linewidth=0.6, marker="|", markersize=5,
+    handles += [Line2D([], [], color="0.3", linewidth=0.6, marker="|", markersize=5,
                        linestyle="none", label="seed min–max")]
-    fig.legend(handles=handles, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.0),
+    fig.legend(handles=handles, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0),
                columnspacing=1.0, handletextpad=0.4, handlelength=2.0)
-    fig.subplots_adjust(left=0.085, right=0.99, top=0.85, bottom=0.17, wspace=0.08)
+    fig.subplots_adjust(left=0.16, right=0.98, top=0.85, bottom=0.17)
     return fig

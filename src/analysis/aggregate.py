@@ -61,6 +61,18 @@ def load_stats(path: str, split: str = "test") -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+STD_DDOF: int = 1  # sample standard deviation (PROJECT_PLAN Section 15, 2026-10-31)
+
+
+def sample_std(x: pd.Series) -> float:
+    """Sample standard deviation (ddof=1) over seeds; the one std used by every table/figure.
+
+    pandas ``Series.std`` already defaults to ddof=1 and numpy ``std`` to ddof=0, so the
+    convention is pinned here explicitly rather than left to library defaults.
+    """
+    return float(pd.Series(x, dtype=float).std(ddof=STD_DDOF))
+
+
 def compression_only(df: pd.DataFrame) -> pd.DataFrame:
     """Rows of the baseline and the compression settings (drops :data:`CONTROLS`)."""
     return df[df["setting"].isin(SETTINGS)].reset_index(drop=True)
@@ -70,8 +82,8 @@ def seed_summary(results: pd.DataFrame) -> pd.DataFrame:
     """Overall AUROC/ECE/Brier mean and std over seeds, per model and setting."""
     o = results[results["group_type"] == "overall"]
     g = o.groupby(["model", "setting"]).agg(
-        auroc_mean=("auroc", "mean"), auroc_std=("auroc", "std"),
-        ece_mean=("ece", "mean"), ece_std=("ece", "std"),
+        auroc_mean=("auroc", "mean"), auroc_std=("auroc", sample_std),
+        ece_mean=("ece", "mean"), ece_std=("ece", sample_std),
         brier_mean=("brier", "mean"),
         size_mb=("model_size_mb", "first"), sparsity=("sparsity", "mean"),
         n_seeds=("seed", "nunique"),
@@ -97,7 +109,7 @@ def degradation_summary(stats: pd.DataFrame, group_type: str = "overall") -> pd.
     """
     d = stats[(stats["kind"] == "degradation") & (stats["group_type"] == group_type)]
     keys = ["model", "setting", "metric", "group_type", "group_value"]
-    g = d.groupby(keys).agg(point_mean=("point", "mean"), point_std=("point", "std"),
+    g = d.groupby(keys).agg(point_mean=("point", "mean"), point_std=("point", sample_std),
                             n_seeds=("seed", "nunique"))
     g["k_sig"] = d.groupby(keys)[["point", "excludes_zero"]].apply(_consistent_k)
     return g.reset_index()
@@ -120,7 +132,7 @@ def auroc_seed_summary(results: pd.DataFrame) -> pd.DataFrame:
     """
     keys = ["model", "setting", "group_type", "group_value"]
     g = results.groupby(keys).agg(
-        auroc_mean=("auroc", "mean"), auroc_std=("auroc", "std"),
+        auroc_mean=("auroc", "mean"), auroc_std=("auroc", sample_std),
         auroc_min=("auroc", "min"), auroc_max=("auroc", "max"),
         n_seeds=("seed", "nunique"),
     )
@@ -238,6 +250,81 @@ def tradeoff_summary(results: pd.DataFrame) -> pd.DataFrame:
         auroc_max=("auroc", "max"), size_mb=("model_size_mb", "first"),
         sparsity=("sparsity", "mean"), n_seeds=("seed", "nunique"))
     return g.reset_index()
+
+
+CHANCE_AUROC: float = 0.5
+# Normalised loss is left undefined (NaN, flagged) when the same-seed baseline AUROC is
+# less than this far above chance: the denominator would amplify noise.
+MIN_ABOVE_CHANCE: float = 0.05
+
+
+def damaging_settings(stats: pd.DataFrame) -> list[tuple[str, str]]:
+    """(model, setting) pairs whose overall ΔAUROC is negative and consistent in 3/3 seeds.
+
+    Uses :func:`degradation_summary` (stats.csv) and :func:`_consistent_k`; ordered by
+    :data:`MODELS` then :data:`COMPRESSED`.
+    """
+    d = degradation_summary(stats, "overall")
+    d = d[(d["metric"] == "auroc") & (d["k_sig"] == 3) & (d["point_mean"] < 0)]
+    hits = set(zip(d["model"], d["setting"]))
+    return [(m, s) for m in MODELS for s in COMPRESSED if (m, s) in hits]
+
+
+def normalised_loss(results: pd.DataFrame, pairs: list[tuple[str, str]],
+                    min_above_chance: float = MIN_ABOVE_CHANCE) -> pd.DataFrame:
+    """Fraction of above-chance AUROC lost, per model, setting, seed and group.
+
+    ``frac_lost = (base − comp) / (base − 0.5)`` with ``base`` the same-seed baseline's
+    logged AUROC and ``comp`` the compressed run's logged AUROC (results.csv; no new
+    bootstraps). Groups: overall and :data:`SUBGROUPS`. ``guarded`` marks rows whose
+    denominator ``base − 0.5`` is below ``min_above_chance``; their ``frac_lost`` is NaN.
+    """
+    keys = ["model", "seed", "group_type", "group_value"]
+    r = results[keys + ["setting", "auroc"]]
+    base = r[r["setting"] == "base"].drop(columns="setting").rename(
+        columns={"auroc": "base_auroc"})
+    parts = []
+    for model, setting in dict.fromkeys(pairs):  # de-duplicated, order kept
+        c = r[(r["model"] == model) & (r["setting"] == setting)].drop(columns="setting")
+        c = c.rename(columns={"auroc": "comp_auroc"})
+        m = c.merge(base, on=keys, how="left", validate="one_to_one")
+        m.insert(1, "setting", setting)
+        m["_pair"] = len(parts)
+        parts.append(m)
+    out = pd.concat(parts, ignore_index=True)
+    out["above_chance"] = out["base_auroc"] - CHANCE_AUROC
+    out["guarded"] = out["above_chance"] < min_above_chance
+    loss = (out["base_auroc"] - out["comp_auroc"]) / out["above_chance"]
+    out["frac_lost"] = loss.where(~out["guarded"])
+    group_order = {gv: i for i, (_, gv) in enumerate([("overall", "all")] + SUBGROUPS)}
+    out["_g"] = out["group_value"].map(group_order)
+    out = out.sort_values(["_pair", "_g", "seed"]).drop(columns=["_pair", "_g"])
+    return out.reset_index(drop=True)
+
+
+def normalised_loss_summary(nl: pd.DataFrame) -> pd.DataFrame:
+    """Per model, setting and group: per-seed ``frac_lost`` (s0, s1, s2), seed mean, range.
+
+    Also carries the smallest baseline above-chance margin over seeds (``min_above_chance``)
+    and the number of guarded seeds, so unstable denominators are visible. The mean is
+    NaN if any seed is guarded.
+    """
+    keys = ["model", "setting", "group_type", "group_value"]
+    wide = nl.pivot(index=keys, columns="seed", values="frac_lost")
+    wide.columns = [f"s{int(s)}" for s in wide.columns]
+    seeds = list(wide.columns)
+    wide["mean"] = wide[seeds].mean(axis=1, skipna=False)
+    wide["min"] = wide[seeds].min(axis=1)
+    wide["max"] = wide[seeds].max(axis=1)
+    g = nl.groupby(keys)
+    wide["base_mean"] = g["base_auroc"].mean()
+    wide["comp_mean"] = g["comp_auroc"].mean()
+    wide["min_above_chance"] = g["above_chance"].min()
+    wide["n_guarded"] = g["guarded"].sum().astype(int)
+    out = wide.reset_index()
+    order = nl[keys].drop_duplicates().reset_index(drop=True).reset_index()
+    out = out.merge(order, on=keys).sort_values("index").drop(columns="index")
+    return out.reset_index(drop=True)
 
 
 def build_main_table(summary: pd.DataFrame, overall_deg: pd.DataFrame) -> pd.DataFrame:

@@ -16,7 +16,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 
 from src.analysis.aggregate import (
-    COMPRESSED, HEATMAP_COLS, MODEL_LABELS, MODELS, SETTING_LABELS,
+    COMPRESSED, HEATMAP_COLS, MODEL_LABELS, MODELS, SETTING_LABELS, sample_std,
 )
 from src.analysis.plots import (
     CM, FONT_PT, MODEL_STYLE, SEED_MARKERS, TEXT_WIDTH_CM, _panel_label,
@@ -240,7 +240,7 @@ def fig_baseline_seeds(base: pd.DataFrame) -> plt.Figure:
                 ax.plot(x + (int(row.seed) - 1) * 0.12, getattr(row, metric),
                         marker=SEED_MARKERS[int(row.seed)], color=st["color"],
                         markersize=4.0, linestyle="none", zorder=3)
-            m, s = d[metric].mean(), d[metric].std()
+            m, s = d[metric].mean(), sample_std(d[metric])
             ax.plot([x - 0.25, x + 0.25], [m, m], color="black", linewidth=1.0, zorder=2)
             ax.annotate(f"{m:.3f} ± {s:.3f}", (x, d[metric].max()), xytext=(0, 6),
                         textcoords="offset points", ha="center", va="bottom",
