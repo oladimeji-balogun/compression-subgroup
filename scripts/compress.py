@@ -7,6 +7,7 @@ evaluation path. Settings (Section 9):
   * ``q8`` / ``q6`` / ``q4``   -> simulated per-channel weight quantization, no retraining
   * ``p30`` / ``p50`` / ``p70`` -> global magnitude pruning + 3-epoch fine-tune (D14 lr)
   * ``p30_oneshot`` / ...       -> optional one-shot pruning, NO fine-tune (ablation)
+  * ``ft0``                     -> control: NO pruning, then the identical +FT fine-tune
 
 Usage:
     poetry run python scripts/compress.py --config configs/isic2019.yaml \
@@ -48,9 +49,12 @@ def _load_configs(data_cfg_path: str) -> tuple[dict[str, Any], dict[str, Any]]:
 def _parse_setting(setting: str) -> tuple[str, float, bool]:
     """Parse a setting code into (kind, amount, oneshot).
 
-    Returns kind in {'quant','prune'}, amount = bits or sparsity-fraction, and whether
-    pruning is one-shot (no fine-tune).
+    Returns kind in {'quant','prune','finetune'}, amount = bits or sparsity-fraction, and
+    whether pruning is one-shot (no fine-tune). ``ft0`` is the no-pruning control: kind
+    'finetune', sparsity 0, fine-tuned exactly like the pruned +FT runs.
     """
+    if setting == "ft0":
+        return "finetune", 0.0, False
     oneshot = setting.endswith("_oneshot")
     core = setting[: -len("_oneshot")] if oneshot else setting
     if core.startswith("q"):
@@ -124,6 +128,11 @@ def compress_run(data_cfg_path: str, model_name: str, seed: int, setting: str) -
         bits = int(amount)
         model = quantize_weights(model, bits)
         logger.info("quantized conv+linear weights to %d bits (D5)", bits)
+    elif kind == "finetune":
+        # ft0 control: the same fine-tune as p30/p50/p70, with no pruning mask.
+        _finetune_pruned(model, _attach_meta(data_cfg), data_cfg, exp_cfg, device)
+        logger.info("ft0 control: fine-tuned without pruning; measured sparsity=%.4f",
+                    measure_sparsity(model))
     else:
         prune_global(model, amount)
         if not oneshot:
@@ -155,7 +164,7 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="Model name (e.g. resnet18).")
     parser.add_argument("--seed", type=int, required=True, help="Seed (matches the baseline).")
     parser.add_argument("--setting", required=True,
-                        help="q8/q6/q4, p30/p50/p70, or *_oneshot.")
+                        help="q8/q6/q4, p30/p50/p70, *_oneshot, or ft0 (control).")
     args = parser.parse_args()
     compress_run(args.config, args.model, args.seed, args.setting)
 

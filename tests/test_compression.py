@@ -118,3 +118,23 @@ def test_finalize_makes_pruning_permanent() -> None:
     for m in model.modules():
         assert not hasattr(m, "weight_mask")
     assert abs(measure_sparsity(model) - 0.5) < 0.01
+
+
+# --- ft0 control (no pruning, same fine-tune) -------------------------------------
+
+def test_ft0_parses_as_unpruned_finetune() -> None:
+    """ft0 is its own setting kind with sparsity 0; pruning codes are unchanged."""
+    from scripts.compress import _parse_setting
+    assert _parse_setting("ft0") == ("finetune", 0.0, False)
+    assert _parse_setting("p70") == ("prune", 0.7, False)
+    assert _parse_setting("p70_oneshot") == ("prune", 0.7, True)
+
+
+def test_ft0_logged_as_float32_size_and_zero_sparsity() -> None:
+    """results.csv size/sparsity for ft0 = float32 nominal size and sparsity 0."""
+    from scripts.evaluate import _size_and_sparsity
+    model = _TinyNet()
+    n_params = sum(p.numel() for p in model.parameters())
+    size, sparsity = _size_and_sparsity(model, "ft0", {"sparsity": 0.0})
+    assert size == n_params * 4 / 1e6
+    assert sparsity == 0.0

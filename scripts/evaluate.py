@@ -62,7 +62,8 @@ def _size_and_sparsity(
       ``bits`` and everything else at float32; sparsity 0.
     - Pruning (``p30/...``): float32 nominal size; sparsity = achieved sparsity (from the
       compressed checkpoint, else measured).
-    - Baseline (``base``): plain float32 size; sparsity 0.
+    - Baseline (``base``) and the no-pruning fine-tune control (``ft0``): plain float32
+      size; sparsity 0.
     """
     if setting.startswith("q"):
         bits = int(setting[1:].split("_")[0])

@@ -2,6 +2,7 @@
 
 Reads logged results only (no model runs, no metric recomputation) and writes:
   results/tables/T1_main.{csv,tex}              overall AUROC/ECE mean ± std over seeds
+                                                (+ ft0 control row; figures exclude it)
   results/tables/T2_contrasts_auroc.{csv,tex}   AUROC subgroup contrasts, ≥2/3 seeds
   results/tables/T2b_contrasts_all.csv          all metrics (supplementary)
   results/figures/F1_auroc_strength.{pdf,png}   overall AUROC vs compression strength
@@ -35,7 +36,8 @@ from scipy.stats import spearmanr
 
 from src.analysis.aggregate import (
     COMPRESSED, MODEL_LABELS, MODELS, SETTING_LABELS, auroc_seed_summary,
-    build_contrast_table, build_main_table, contrast_summary, degradation_summary,
+    build_contrast_table, build_main_table, compression_only, contrast_summary,
+    degradation_summary,
     delta_vs_baseline, heatmap_matrix, load_results, load_stats, most_typical_seed,
     seed_deltas, seed_summary, size_vs_degradation, subgroup_drops, to_latex,
     tradeoff_summary,
@@ -80,7 +82,8 @@ def _predictions(model: str, setting: str, seed: int) -> pd.DataFrame:
 def _tables(summary: pd.DataFrame, stats: pd.DataFrame) -> tuple[pd.DataFrame, ...]:
     """Write T1, T2 and T2b; return them."""
     overall_deg = degradation_summary(stats, "overall")
-    contrasts = contrast_summary(stats, min_k=2)
+    # T2 covers compression settings only; control rows (ft0) appear in T1 alone.
+    contrasts = contrast_summary(compression_only(stats), min_k=2)
     os.makedirs(TAB_DIR, exist_ok=True)
     t1 = build_main_table(summary, overall_deg)
     t1.to_csv(os.path.join(TAB_DIR, "T1_main.csv"), index=False)
@@ -108,6 +111,9 @@ def main() -> None:
 
     summary = seed_summary(results)
     t1, t2, t2_all = _tables(summary, stats)
+    # Figures show the baseline and compression settings only; the ft0 control is a
+    # Table 1 row and is kept out of every figure family.
+    results, stats = compression_only(results), compression_only(stats)
 
     print("\n=== T1 check: overall test AUROC (mean ± std) ===")
     key = t1.set_index("setting")

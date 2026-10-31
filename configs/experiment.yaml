@@ -51,7 +51,20 @@ pruning:
   exclude: "final classifier layer"
   finetune_epochs: 3        # 3-epoch fine-tune with the mask held fixed (Section 6.2)
   finetune_lr: 1.0e-5       # D14: small constant LR, ~10x below the 1e-4 baseline, same for all models
+  # NOTE (recorded, not changed): scripts/compress.py builds the fine-tune optimiser as
+  # torch.optim.AdamW(params, lr=finetune_lr) with no weight_decay argument, so PyTorch's
+  # default weight_decay 0.01 applies (not optimizer.weight_decay 1e-4 above). Constant
+  # LR, no scheduler, no validation-based selection: the model after the last epoch is kept.
   oneshot_ablation: true    # optional one-shot (no fine-tune) ablation (Section 6.2)
+
+# Control settings (PROJECT_PLAN Section 9). ft0 = sparsity 0 (no pruning), then the
+# IDENTICAL fine-tune used by p30/p50/p70 (pruning.finetune_epochs / finetune_lr, same
+# optimiser, loss, loader and augmentation), started from the same-model same-seed
+# baseline checkpoint. Separates the effect of extra training from that of pruning.
+controls:
+  ft0:
+    sparsity: 0
+    finetune: same_as_pruning
 
 # Data augmentation (PROJECT_PLAN Section 5). Colour jitter is skin-only (ISIC).
 augmentation:

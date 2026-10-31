@@ -21,7 +21,11 @@ SETTING_LABELS: dict[str, str] = {
     "p30": "P 30% +FT", "p50": "P 50% +FT", "p70": "P 70% +FT",
     "p30_oneshot": "P 30% one-shot", "p50_oneshot": "P 50% one-shot",
     "p70_oneshot": "P 70% one-shot",
+    "ft0": "FT only, 0% (control)",
 }
+# Control settings: shown as extra rows in Table 1 only, kept out of every figure family
+# and of the compression contrasts (see :func:`compression_only`).
+CONTROLS: list[str] = ["ft0"]
 # Compression families for the strength figure: (family label, settings weakest→strongest).
 FAMILIES: list[tuple[str, list[str]]] = [
     ("Quantization", ["q8", "q6", "q4"]),
@@ -55,6 +59,11 @@ def load_stats(path: str, split: str = "test") -> pd.DataFrame:
     df = df[(df["split"] == split) & (df["model"].isin(MODELS))]
     df = df.drop_duplicates(_STATS_KEY, keep="last")
     return df.reset_index(drop=True)
+
+
+def compression_only(df: pd.DataFrame) -> pd.DataFrame:
+    """Rows of the baseline and the compression settings (drops :data:`CONTROLS`)."""
+    return df[df["setting"].isin(SETTINGS)].reset_index(drop=True)
 
 
 def seed_summary(results: pd.DataFrame) -> pd.DataFrame:
@@ -232,11 +241,16 @@ def tradeoff_summary(results: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_main_table(summary: pd.DataFrame, overall_deg: pd.DataFrame) -> pd.DataFrame:
-    """T1: one row per setting, AUROC/ECE (mean ± std) per model, plus k/3 for ΔAUROC."""
+    """T1: one row per setting, AUROC/ECE (mean ± std) per model, plus k/3 for ΔAUROC.
+
+    Rows follow :data:`SETTINGS`; any :data:`CONTROLS` present in ``summary`` are
+    appended as labelled control rows at the end.
+    """
     k = overall_deg[overall_deg["metric"] == "auroc"][["model", "setting", "k_sig"]]
     m = summary.merge(k, on=["model", "setting"], how="left")
     rows = []
-    for setting in SETTINGS:
+    controls = [c for c in CONTROLS if (summary["setting"] == c).any()]
+    for setting in SETTINGS + controls:
         row: dict[str, object] = {"setting": SETTING_LABELS[setting]}
         for model in MODELS:
             x = m[(m["model"] == model) & (m["setting"] == setting)]

@@ -13,7 +13,7 @@ import pytest
 
 from src.analysis.aggregate import (
     COMPRESSED, HEATMAP_COLS, SETTING_LABELS, SETTINGS, SUBGROUPS, _consistent_k,
-    auroc_seed_summary, build_main_table, delta_vs_baseline, heatmap_matrix, load_results,
+    auroc_seed_summary, build_main_table, compression_only, delta_vs_baseline, heatmap_matrix, load_results,
     load_stats, most_typical_seed, seed_deltas, size_vs_degradation, subgroup_drops,
     tradeoff_summary,
 )
@@ -94,6 +94,27 @@ def test_build_main_table_orders_rows_base_to_p70_oneshot() -> None:
     assert t1["setting"].iloc[0] == "Baseline"
     assert t1["setting"].iloc[-1] == "P 70% one-shot"
     assert t1.loc[0, "ResNet18 ΔAUROC sig"] == ""  # baseline has no degradation row
+
+
+def test_build_main_table_appends_ft0_as_labelled_control_row() -> None:
+    summary = pd.DataFrame([
+        {"model": "resnet18", "setting": s, "auroc_mean": 0.8, "auroc_std": 0.01,
+         "ece_mean": 0.1, "ece_std": 0.01, "brier_mean": 0.1, "size_mb": 44.7,
+         "sparsity": 0.0, "n_seeds": 3}
+        for s in SETTINGS + ["ft0"]
+    ])
+    deg = pd.DataFrame([{"model": "resnet18", "setting": s, "metric": "auroc", "k_sig": 2}
+                        for s in SETTINGS + ["ft0"] if s != "base"])
+    t1 = build_main_table(summary, deg)
+    assert list(t1["setting"]) == [SETTING_LABELS[s] for s in SETTINGS + ["ft0"]]
+    assert "control" in t1["setting"].iloc[-1]
+    assert t1["ResNet18 ΔAUROC sig"].iloc[-1] == "2/3"
+    assert "ft0" not in COMPRESSED  # kept out of the figure families
+
+
+def test_compression_only_drops_control_rows() -> None:
+    df = pd.DataFrame({"setting": ["base", "q4", "ft0", "p70"]})
+    assert list(compression_only(df)["setting"]) == ["base", "q4", "p70"]
 
 
 def _group_rows(setting: str, aurocs: dict[int, float]) -> list[dict[str, object]]:
