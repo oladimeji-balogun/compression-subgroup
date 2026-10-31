@@ -1,2 +1,2 @@
 @AGENTS.md
-@docs/PROJECT_PLAN.md
+@PROJECT_PLAN.md

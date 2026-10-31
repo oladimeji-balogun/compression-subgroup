@@ -19,6 +19,8 @@ We run an **audit study**: we take standard medical-image classifiers, compress 
 
 **Research question:** when a medical imaging classifier is compressed, do some patient subgroups lose more performance than others, and does subgroup calibration degrade too?
 
+> **Scope of the submitted study (2026-10-30, D3/D18):** ISIC 2019 only, ResNet18 and MobileNetV3-small, 10 settings, 3 seeds (60 runs), plus the `ft0` no-pruning fine-tune control (Section 9). DeiT-Tiny and NIH ChestX-ray14 were dropped for time and are future work; where this plan describes them, read it as the original design, not as pending work.
+
 | ID | Hypothesis |
 |----|-----------|
 | H1 | Compression lowers subgroup AUROC unevenly; the drop is larger for smaller subgroups. |
@@ -65,7 +67,7 @@ compression-subgroup/
 ├── CLAUDE.md                  # imports AGENTS.md
 ├── README.md                  # dataset citations (CC-BY-NC), setup, how to run
 ├── pyproject.toml, poetry.lock
-├── docs/PROJECT_PLAN.md       # this file
+├── PROJECT_PLAN.md            # this file (repo root; there is no docs/ directory)
 ├── configs/
 │   ├── isic2019.yaml          # paths, columns, image size, split seed and ratios
 │   ├── chestxray14.yaml
@@ -222,6 +224,7 @@ One file per run and split, in `results/predictions/<run_id>_<split>.csv` (or pa
 | `q8`, `q6`, `q4` | Weight quantization at 8, 6, 4 bits |
 | `p30`, `p50`, `p70` | Pruning plus 3-epoch fine-tune |
 | `p30_oneshot`, `p50_oneshot`, `p70_oneshot` | Optional one-shot ablation |
+| `ft0` | Control: sparsity 0 (no pruning), then the identical 3-epoch fine-tune used by `p30`/`p50`/`p70` (same code path in `scripts/compress.py`), from the same-seed baseline. Logged as float32 size, sparsity 0. Shown as a labelled control row in Table 1 only. |
 
 **Results table** `results/results.csv`: long format, **append-only, never overwrite a row**. One row per run and per group.
 
@@ -260,6 +263,8 @@ That is 18 baseline fine-tunes plus 54 short pruning fine-tunes. Quantization ne
 **Run order (do not skip ahead):** ISIC + ResNet18 baseline for one seed, end to end, through evaluation and the results log. Only when that works and is tested, add seeds, then models, then compression settings, then the second dataset.
 
 **If time runs short, drop in this order:** DeiT-Tiny, the 6-bit setting, the one-shot pruning ablation, then the second dataset's third model.
+
+> **Scope note (2026-10-30, D3/D18):** the study as run is **ISIC 2019 only**: 1 dataset × 2 models (ResNet18, MobileNetV3-small) × 10 settings (base, q8/q6/q4, p30/p50/p70, p30/p50/p70 one-shot) × 3 seeds = 60 runs, plus 6 `ft0` control runs (2 models × 3 seeds). DeiT-Tiny and NIH ChestX-ray14 were dropped and are future work, not pending.
 
 ## 12. Rules for anyone writing code here (humans and AI)
 
@@ -301,27 +306,41 @@ Most decisions were resolved on 2026-10-16 after verifying the real data files (
 | D11 | ISIC binary label | **RESOLVED** | **`MEL == 1`.** Confirmed `UNK = 0` across all rows and every row carries one diagnosis; label is clean. |
 | D12 | Own splits vs NIH official lists | **RESOLVED** | Use our **own** splits for consistency across datasets. |
 | D13 | Save per-image predictions for every run | **RESOLVED** | **Yes.** Small files; makes stats reproducible and baseline-vs-compressed comparisons naturally paired. |
-| D14 | Learning rate for the 3-epoch pruning fine-tune | **RESOLVED** | The plan never fixed this. Use a **small constant LR well below the baseline's** so recovery does not retrain from scratch. Default **1e-5** (~10x below the 1e-4 baseline); apply the same value to **all models**. Adjustable if recovery is clearly under- or over-shooting, but log any change. |
+| D14 | Learning rate for the 3-epoch pruning fine-tune | **RESOLVED** | The plan never fixed this. Use a **small constant LR well below the baseline's** so recovery does not retrain from scratch. Default **1e-5** (~10x below the 1e-4 baseline); apply the same value to **all models**. Adjustable if recovery is clearly under- or over-shooting, but log any change. **As implemented (noted 2026-10-31, unchanged):** `torch.optim.AdamW(params, lr=1e-5)` with no `weight_decay` argument, so PyTorch's default **weight decay 0.01** applies (not the baseline's 1e-4, D10); constant LR, no scheduler, no validation-based selection (the model after the last of 3 epochs is kept). The `ft0` control uses exactly this fine-tune. |
 
 ## 14. Status (update as you go)
 
 - [x] Repository skeleton and Poetry environment
-- [x] ISIC 2019 downloaded (images, ground truth, metadata) — citations in README still pending
-- [x] NIH ChestX-ray14 downloaded (112,120 PNGs, `Data_Entry_2017.csv`)
+- [x] ISIC 2019 downloaded (images, ground truth, metadata) — citations in README still pending (pre-submission Task 9)
+- [x] NIH ChestX-ray14 downloaded (112,120 PNGs, `Data_Entry_2017.csv`) — not used: NIH **dropped** (D18)
 - [x] Metadata explored: columns verified against real files, missing counts measured (ISIC: 384 missing sex, 437 missing age, 2,084 missing lesion_id, 17.9% MEL; NIH: Effusion 13,317 pos, 16 ages > 100)
-- [ ] Open decisions resolved (D1, D3–D14 settled 2026-10-16; D2 still open) and configs authored
-- [ ] Standard metadata table and tests
-- [ ] Splits created, tested and committed
-- [ ] Image cache built
-- [ ] Model factory, dataset class, training loop
-- [ ] ResNet18 baseline (one seed) trained
-- [ ] `predict` and metrics implemented and tested
-- [ ] Quantization and pruning implemented and tested
-- [ ] First end-to-end run logged in `results.csv`
-- [ ] NIH ChestX-ray14 downloaded; label chosen (D1)
-- [ ] Full matrix run
-- [ ] Statistics and figures
+- [ ] Open decisions resolved (D1, D3–D18 settled; **D2 still open**) and configs authored (configs done)
+- [x] Standard metadata table and tests
+- [x] Splits created, tested and committed (ISIC)
+- [x] Image cache built (ISIC)
+- [x] Model factory, dataset class, training loop
+- [x] ResNet18 baseline (one seed) trained
+- [x] `predict` and metrics implemented and tested
+- [x] Quantization and pruning implemented and tested
+- [x] First end-to-end run logged in `results.csv`
+- [x] NIH label chosen (D1: Effusion) — NIH runs **dropped, not pending** (D18)
+- [x] Full matrix run for the frozen scope: ISIC × {ResNet18, MobileNetV3-small} × 10 settings × 3 seeds (60 runs)
+- [x] ~~DeiT-Tiny runs~~ — **dropped, not pending** (D3)
+- [x] ~~NIH ChestX-ray14 split, cache and runs~~ — **dropped, not pending** (D18)
+- [x] Statistics and figures (main F1–F5, supplementary S1–S8, Tables 1, 2, 2b)
 - [ ] Draft complete; outside reader; submitted on CMT
+
+Pre-submission fixes (2026-10-31; spec in `.agents/tasks/presubmission-fixes.md`):
+
+- [ ] Task 1: `ft0` no-pruning fine-tune control (code, config and 6 runs done 2026-10-31; Table 1 control row appears when tables are regenerated in Tasks 2/5)
+- [ ] Task 2: one standard-deviation convention (sample std, ddof=1) in one shared function
+- [x] Task 3: every k/3 claim audited against `stats.csv` with `_consistent_k` (`scripts/k_audit.py`)
+- [x] Task 4: Figure 3 ECE vs base-rate sanity check and caption sentence
+- [ ] Task 5: main figure set changed (Figure 5 panel (a) only; Figure 3 main)
+- [ ] Task 6: normalised subgroup loss table (floor-effect check) in FINDINGS F12
+- [ ] Task 7: wording and Limitations in `FINDINGS.md` (done except the `ft0` result note)
+- [x] Task 8: plan and decision log updated to the real scope
+- [ ] Task 9: freeze, reproducibility check, README, tag `submission-v1`
 
 ## 15. Decision log
 
@@ -344,13 +363,18 @@ Most decisions were resolved on 2026-10-16 after verifying the real data files (
 | 2026-10-16 | D2 remains **open**: confirm task ownership with collaborator. | — |
 | 2026-10-16 | **D15 (new): duplicate images co-located** — byte-identical images (SHA-256 of file bytes) get a shared `group_id` before splitting, implemented in the config-driven loader so ISIC and NIH both inherit it; no rows dropped. Resolves the D7 residual-leakage channel (50 ISIC pairs). | Person A |
 | 2026-10-30 | **D3: DeiT-Tiny dropped. D18 (new): NIH ChestX-ray14 dropped from the submission.** Scope frozen at ISIC × {ResNet18, MobileNetV3-small} × 10 settings × 3 seeds (60 runs). Moving to figures, tables and writing. | Person A |
+| 2026-10-31 | Scope (a): DeiT-Tiny and NIH ChestX-ray14 dropped for time, paper scoped to ISIC 2019 with both as future work. **Already logged as D3 and D18 (2026-10-30, entry above); not a new decision.** Scope notes added to Sections 1, 11 and 17; Section 14 marks both as dropped, not pending. | Authors (pre-submission task list) |
+| 2026-10-31 | **(b) `ft0` control added** (Section 9): sparsity 0, then the identical +FT fine-tune (same `_finetune_pruned` code path: 3 epochs, AdamW lr 1e-5 constant, default weight decay 0.01, no scheduler, last epoch kept, class-weighted BCE, augmented train loader), from the same-seed baseline; 2 models × 3 seeds. Tests whether the +FT gain over the epoch-1 baseline comes from extra training rather than pruning. Table 1 control row only; kept out of figures and Table 2. | Authors (pre-submission task list) |
+| 2026-10-31 | D14 implementation fact recorded (no behaviour change): the fine-tune AdamW uses PyTorch's default weight decay 0.01, not the baseline's 1e-4 (D10). Methods should state it. | Authors (pre-submission task list) |
+| 2026-10-31 | **(c) Standard-deviation convention = sample std (ddof=1)** over the 3 seeds, in one shared function for every table, figure and the findings log (pre-submission Task 2). | Authors (pre-submission task list) |
+| 2026-10-31 | **(d) Main figure set changed** (pre-submission Task 5): Figure 5 keeps panel (a) only (quantization vs nominal size); Figure 3 becomes a main figure. Main set: Figures 1, 2, 3, 4, 5(a) plus Tables 1 and 2. | Authors (pre-submission task list) |
 | 2026-10-22 | **D17 (new): keep best-val-AUROC baseline selection** — sweep showed calibration is epoch-dependent (ECE worst at epoch 1, better by epoch 6–8) but no lr/wd config wins at its best-AUROC epoch. Rejected calibration-aware selection to avoid contaminating the H2 ECE measurement; high baseline ECE is a reported finding; F4 handled via the one-shot pruning ablation. Existing runs stand. | Person A |
 | 2026-10-16 | **D16 (new): composite-key stratification** — splits stratify on `label × age_group` (not label alone; sex excluded because it fragments strata to ~1 group/cell and breaks the group-disjoint splitter) so rare age×label cells (e.g. young melanoma) stay proportional across splits. Keep the three age bands; no merging unless a group genuinely cannot clear ≥50 positives. Fixed seed, regenerate once, freeze; no seed-shopping. | Person A |
 
 ## 16. Timeline
 
 - **15 to 21 Oct: working pipeline.** Agree on plan, shared repo. ISIC download, splits, ResNet18 baseline. Quantization, pruning and evaluation code. Start NIH download; request CheXpert or MIMIC access (bonus only). Person B: Springer template, reading list, check TAIMMA's legitimacy (Springer CCIS listing, fees, remote presentation option).
-- **22 to 28 Oct: full study.** Add MobileNetV3, DeiT-Tiny and chest X-ray. Run the full matrix, build tables and figures as results arrive. Draft Methods and Results.
+- **22 to 28 Oct: full study.** Add MobileNetV3, DeiT-Tiny and chest X-ray (DeiT-Tiny and chest X-ray later dropped, D3/D18). Run the full matrix, build tables and figures as results arrive. Draft Methods and Results.
 - **29 Oct to 3 Nov: write and submit.** Introduction, Related Work, Discussion, Limitations. One outside reader. Submit by 3 Nov on CMT.
 
 ## 17. From results to paper
@@ -364,4 +388,6 @@ Most decisions were resolved on 2026-10-16 after verifying the real data files (
 
 Paper outline (short paper, 6+ pages): Introduction; Related work (fairness-aware pruning and quantization, and why an audit of standard compression is still needed); Method; Results (overall, subgroup, calibration, compression strength); Discussion and limitations; Conclusion.
 
-**Limitations to state:** sex and age are coarse proxy attributes; two datasets only; quantization is simulated and weights-only; no clinical conclusions are claimed.
+**Limitations to state:** sex and age are coarse proxy attributes; one dataset only (ISIC 2019; NIH ChestX-ray14 dropped, D18) and two models (DeiT-Tiny dropped, D3); quantization is simulated and weights-only; no clinical conclusions are claimed. The full list is in the Limitations section of `FINDINGS.md`.
+
+> **Scope note (2026-10-30, D3/D18):** every paper output above comes from the ISIC 2019 runs of ResNet18 and MobileNetV3-small only.

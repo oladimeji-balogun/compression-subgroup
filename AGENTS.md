@@ -4,7 +4,7 @@ Instructions for AI coding tools working in this repository.
 
 ## Read this first
 
-Before writing or changing any code, read `docs/PROJECT_PLAN.md`. It is the single source of truth for what this project does, how the pieces connect, the data schemas, the module interfaces and the rules below in full. If the plan is ambiguous or seems wrong, stop and ask. Do not silently change the spec.
+Before writing or changing any code, read `PROJECT_PLAN.md` (repo root). It is the single source of truth for what this project does, how the pieces connect, the data schemas, the module interfaces and the rules below in full. If the plan is ambiguous or seems wrong, stop and ask. Do not silently change the spec.
 
 ## Project in two sentences
 
@@ -36,4 +36,4 @@ Device: use `get_device()` (MPS on the M1 Max). `PYTORCH_ENABLE_MPS_FALLBACK=1` 
 
 ## When you finish a task
 
-Say which files you changed, which part of `docs/PROJECT_PLAN.md` it implements, and what is still unverified. If you resolved an open decision, say so, so the humans can log it in Section 15 of the plan.
+Say which files you changed, which part of `PROJECT_PLAN.md` it implements, and what is still unverified. If you resolved an open decision, say so, so the humans can log it in Section 15 of the plan.
