@@ -26,13 +26,15 @@ cannot be isolated (F6, F8, F9, F10). **Main.**
 Per-subgroup baseline vs compressed AUROC at 4-bit and 70% one-shot. At 70% one-shot >65
 loses most (−0.35) and <40 least (−0.17), but all groups end at 0.56–0.60; >65 started at
 0.905 and <40 at 0.768. Bears on **H1**: the disparity is real statistically (Table 2)
-but is mostly a floor effect (F12), not targeted harm. **Main.**
+and is partly explained by the higher baseline of >65, but not fully: as a share of its
+above-chance baseline AUROC, >65 still lost more than <40 in each of the 3 seeds (F12
+normalised-loss table). **Main.**
 
-## Figure 3 — Prediction collapse, MobileNetV3-S  *(main or supplement; see below)*
+## Figure 3 — Prediction collapse, MobileNetV3-S  *(main)*
 Predicted-probability histograms, baseline vs 70% one-shot (seed 0). The pruned model
 squeezes both classes toward the base rate (0.179), so ECE *improves* (0.179 → 0.070)
 while AUROC falls to 0.599. The ECE-trap evidence for reading ECE with AUROC (F9, F10),
-and a caution for **H2**. **Main if space allows**, otherwise supplement (one of F3/F5).
+and a caution for **H2**. **Main.**
 
 ## Figure 4 — ΔECE and ΔAUROC per seed  *(main)*
 Overall ΔECE (top) and ΔAUROC (bottom) per setting, each seed shown separately. ECE
@@ -42,13 +44,13 @@ changes reach ±0.13 but flip sign across seeds; only MobileNetV3-S 8-bit is wor
 it **contradicts H2** as "compression degrades calibration" and shows AUROC degradation is
 the consistent effect. **Main** (carries the headline correction).
 
-## Figure 5 — Size / sparsity vs AUROC  *(main)*
-Deployment trade-off. ResNet18 keeps most AUROC down to 4-bit (5.6 MB, 0.802);
-MobileNetV3-S already loses at 6-bit (1.2 MB, 0.806) and breaks at 4-bit (0.8 MB, 0.628).
-Pruning plotted against sparsity because pruned sizes are nominal float32 (no speedup
-claimed, rule 12.12). Bears on **H3** and the practical question "how small before it
-breaks". **Main.** Its panel (b) repeats the AUROC values of Fig. 1(b, c) on a
-sparsity axis; panel (a) is the new information.
+## Figure 5 — Quantization: nominal size vs AUROC  *(main)*
+Deployment trade-off, single panel (the former panel (a); the pruning panel was removed
+because it repeated the AUROC values of Fig. 1(b, c)). ResNet18 keeps most AUROC down to
+4-bit (5.6 MB, 0.802); MobileNetV3-S already loses at 6-bit (1.2 MB, 0.806) and breaks at
+4-bit (0.8 MB, 0.628). Pruned models are not plotted: their sizes are nominal float32 (no
+speedup claimed, rule 12.12). Bears on **H3** and the practical question "how small
+before it breaks". **Main.**
 
 ## Figure S1 — Subgroup ΔAUROC heatmap  *(supplement)*
 Mean ΔAUROC per setting × group, both models, with 3/3-seed significance stars. ResNet18
@@ -100,14 +102,15 @@ seed means are small because per-seed changes cancel. Shows there is **no consis
 subgroup calibration effect** (tempers the ECE contrasts in T2b). **H2**. **Supplement.**
 
 ## Table 1 — Overall AUROC/ECE by model and setting  *(main)*
-Mean ± std over seeds, plus k/3 for ΔAUROC and nominal size. The quantitative backbone:
+Mean ± sample std (ddof=1) over seeds, plus k/3 for ΔAUROC and nominal size, with the
+`ft0` no-pruning fine-tune control as a labelled last row. The quantitative backbone:
 ResNet18 4-bit 0.802, MobileNetV3-S 4-bit 0.628 and 70% one-shot 0.579; ECE stds are
 large (up to ±0.134). **Main.**
 
 ## Table 2 — Supported AUROC subgroup contrasts  *(main)*
 Only two contrasts reach ≥2/3 seeds, both MobileNetV3-S 70% one-shot: <40 − >65 (+0.171)
-and M − >65 (+0.069). The statistical core of **H1**, to be read with the floor effect
-(F12). **Main.**
+and M − >65 (+0.069). The statistical core of **H1**, to be read with the baseline
+differences and the normalised-loss check (F12). **Main.**
 
 ## Table 2b — All contrasts, both metrics  *(supplement)*
 47 contrasts (45 ECE, 2 AUROC). The 45 ECE contrasts pass the ≥2/3 criterion but inherit
@@ -119,20 +122,22 @@ ResNet18 tolerates 4-bit and heavy pruning, MobileNetV3-S collapses toward chanc
 and at 50–70% one-shot pruning (Figs. 1, 5, Table 1). MobileNetV3-S, which is about 7x
 smaller (6.1 vs 44.7 MB nominal), is far more fragile; architecture type and model size
 are confounded in this study, so the cause cannot be isolated. Subgroup disparities appear mainly **at the
-point of collapse and mainly as a floor effect** — older patients fall furthest only
-because they start highest, and all groups end near the same AUROC; the smallest subgroup
-does not lose most (Figs. 2, S4, Table 2, F12). Calibration changes are **large but
+point of collapse**: older patients fall furthest, partly because they start highest (all
+groups end near the same AUROC), but not only for that reason, since >65 also loses a
+larger share of its above-chance AUROC than <40 in every seed at 70% one-shot; the
+smallest subgroup does not lose most (Figs. 2, S4, Table 2, F12). Calibration changes are **large but
 seed-dependent in direction**, so compression does not reliably degrade ECE, and ECE can
 even *improve* when a model collapses because predictions pile up near the base rate
 (Figs. 3, 4, S3, S5–S8, F11). The honest headline is therefore about AUROC robustness and
 which model is fragile, not about calibration.
 
 ## Recommended main-paper figure set (≤ 6 pages)
-Four main figures plus the two main tables:
+Five main figures plus the two main tables:
 1. **Figure 1** — AUROC vs strength (overall result, both models, H3).
-2. **Figure 2** — subgroup bars, MobileNetV3-S (where disparity appears; H1 + floor effect).
-3. **Figure 4** — per-seed ΔECE/ΔAUROC (the calibration correction; H2 not supported).
-4. **Figure 5** — size vs AUROC (deployment message).
-Plus **Table 1** and **Table 2**. Figure 3 is a strong alternative to Figure 5 if space is
-tight, since it carries the ECE-trap mechanism directly; one of {3, 5} can move to the
-supplement. Everything S1–S8 and Table 2b is supplementary.
+2. **Figure 2** — subgroup bars, MobileNetV3-S (where disparity appears; H1 + floor-effect
+   check).
+3. **Figure 3** — prediction collapse, MobileNetV3-S (the ECE-trap mechanism).
+4. **Figure 4** — per-seed ΔECE/ΔAUROC (the calibration correction; H2 not supported).
+5. **Figure 5** — quantization, nominal size vs AUROC, single panel (the former panel (a);
+   deployment message).
+Plus **Table 1** and **Table 2**. Everything S1–S8 and Table 2b is supplementary.

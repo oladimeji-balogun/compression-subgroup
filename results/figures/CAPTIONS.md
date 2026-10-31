@@ -12,7 +12,11 @@ reliably degrade calibration in this study: per-seed ECE changes are often large
 change sign across training seeds (Fig. 4, FINDINGS F11). Degradations (Δ, compressed
 minus same-seed baseline) in Figs. 4, S1, S4, S7, S8 are the paired-bootstrap point
 estimates in `results/stats.csv` (within 0.003 of the plain difference of logged values);
-AUROC/ECE printed inside panels are the logged values in `results.csv`.
+AUROC/ECE printed inside panels are the logged values in `results.csv`. Every "± std" and
+every std error bar is the sample standard deviation over the 3 seeds (ddof=1).
+
+**Main paper:** Figures 1, 2, 3, 4 and 5 (quantization vs nominal size only; the former
+panel (a)) plus Tables 1 and 2. **Supplementary:** Table 2b and Figures S1–S8.
 
 ## Figure 1 — `F1_auroc_strength.{pdf,png}`
 
@@ -38,9 +42,10 @@ of the 3 seeds; of the age contrasts only <40 vs >65 has repeated statistical su
 (2/3 seeds), and the only other supported contrast is M vs >65 (2/3 seeds; Table 2). At 4 bits the drops are large but the seed spread is wide and no contrast is
 supported. The <40 group is the smallest (50 test positives). Note that before
 compression >65 has the highest AUROC (0.905) and <40 the lowest (0.768), and after 70%
-one-shot pruning every subgroup ends at a similar near-chance AUROC (0.56–0.60): the
-larger drop for >65 mostly reflects a higher starting point, not a lower end point
-(floor effect, FINDINGS F12).
+one-shot pruning every subgroup ends at a similar near-chance AUROC (0.56–0.60), so the
+larger drop for >65 is partly explained by its higher starting point. Not fully: as a
+share of its above-chance baseline AUROC, >65 still lost more than <40 in each of the 3
+seeds (FINDINGS F12).
 
 ## Figure 3 — `F3_prediction_collapse.{pdf,png}`
 
@@ -75,21 +80,18 @@ non-trivial, have the same sign and similar size in every seed (e.g. ResNet18 4-
 
 ## Figure 5 — `F5_size_vs_auroc.{pdf,png}`
 
-**How small can each model get before AUROC breaks?** Overall test AUROC (marker: mean
-over 3 seeds; error bar: seed min–max). (a) Quantization against nominal model size (MB,
-log scale; size = bits × parameters), joined baseline (32) → 8 → 6 → 4 bits, label = bits.
-(b) Pruning against measured sparsity: filled markers with the model's line style = with
-3-epoch fine-tune; open markers, dotted line = one-shot (no fine-tune). Pruned models are
-stored as float32 with zeros kept, so their nominal size does not shrink (ResNet18 44.7 MB,
-MobileNetV3-S 6.1 MB) and no inference speedup is implied. Dotted horizontal line: chance.
-ResNet18 keeps most of its AUROC down to 4 bits (5.6 MB, 0.802 vs 0.870), while
-MobileNetV3-S loses AUROC already at 6 bits (1.2 MB, 0.806) and breaks at 4 bits
-(0.8 MB, 0.628, seeds 0.50–0.69). Panel (b) shows the same AUROC values as Fig. 1(b, c).
+**How small can each model get before AUROC breaks?** Overall test AUROC under simulated
+weight quantization against nominal model size (MB, log scale; size = bits × parameters),
+joined baseline (32) → 8 → 6 → 4 bits, label = bits. Marker: mean over 3 seeds; error
+bar: seed min–max. Dotted horizontal line: chance. ResNet18 keeps most of its AUROC down
+to 4 bits (5.6 MB, 0.802 vs 0.870), while MobileNetV3-S loses AUROC already at 6 bits
+(1.2 MB, 0.806) and breaks at 4 bits (0.8 MB, 0.628, seeds 0.50–0.69). Pruned models are
+not shown (their AUROC is in Fig. 1(b, c); their nominal size is in Table 1).
 
 ## Table 1 — `results/tables/T1_main.{csv,tex}`
 
 **Overall test performance by model and compression setting.** AUROC and ECE are
-mean ± std over 3 seeds. "ΔAUROC sig" = k/3, the number of seeds whose paired-bootstrap
+mean ± sample standard deviation (ddof=1) over 3 seeds. "ΔAUROC sig" = k/3, the number of seeds whose paired-bootstrap
 95% CI for ΔAUROC (compressed minus the same-seed baseline; 1,000 resamples by
 `group_id`, baseline and compressed sharing resample indices, 95% percentile interval)
 excludes zero in a consistent direction (two significant seeds of opposite sign do not
@@ -97,7 +99,9 @@ count as a replication). Size is the nominal model size in MB: for quantized mod
 bits × parameters; for pruned models, float32 with zeros still stored, so the size does
 not shrink and no speedup is implied. Sparsity is the measured fraction of zero weights in
 the prunable layers (all but the final classifier). Quantization is simulated and
-weights-only.
+weights-only. The last row, "FT only, 0% (control)" (setting `ft0`), is not a compression
+setting: it applies the same 3-epoch fine-tune as the +FT rows with no pruning, starting
+from the same-seed baseline, and its k/3 is against that baseline.
 
 ## Table 2 — `results/tables/T2_contrasts_auroc.{csv,tex}`
 
