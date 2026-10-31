@@ -125,9 +125,11 @@ zero or from a large effect** with only 50 positives.
 <!-- generated:ft0_f4 (scripts/update_docs.py; do not edit by hand) -->
 - **`ft0` control result (ResNet18, mean over 3 seeds, vs same-seed baseline; generated):** `ft0` ΔAUROC +0.004 (k 1/3), ΔECE −0.046 (k 2/3); p70 +FT ΔAUROC +0.005 (k 1/3), ΔECE −0.022 (k 2/3). Seed 0 ΔAUROC: `ft0` +0.015, p70 +FT +0.011. Per-seed values for both models: F7.
 <!-- /generated:ft0_f4 -->
-- **Caveat / open question:** this "improvement" is likely an artifact of the overfit
+- ~~**Caveat / open question:** this "improvement" is likely an artifact of the overfit
   baseline. A better-calibrated baseline (currently being tuned) may shrink or reverse
-  it. Re-evaluate F4 after the baseline is retuned and all compressed runs are rerun.
+  it. Re-evaluate F4 after the baseline is retuned and all compressed runs are rerun.~~
+  Superseded: the baseline was not retuned (D17, F5), and the extra-training hypothesis
+  above is tested by the `ft0` control instead.
 - Even so, p70 subgroup contrasts still exclude zero (`F − M`: +0.012 [+0.003, +0.022];
   `40-65 − >65`: +0.020 [+0.006, +0.034]), so effects remain **uneven** regardless of
   mean direction (supports H1 independent of sign).
@@ -620,9 +622,11 @@ largest share.
 - **One dataset, two models.** ISIC with ResNet18 (F8) and MobileNetV3-small (F10).
   DeiT-Tiny (D3) and NIH ChestX-ray14 (D18) were dropped on 2026-10-30 and are future
   work, not pending (see Limitations).
-- **Overfit baseline.** F4 especially is contingent on the baseline; a tuning sweep is
+- ~~**Overfit baseline.** F4 especially is contingent on the baseline; a tuning sweep is
   underway. Compressed runs branch from the baseline, so they must be rerun after any
-  baseline change. Old rows remain in `results.csv` (append-only); distinguish by
+  baseline change.~~ Superseded: the baseline was not retuned (D17, F5); it is the
+  epoch-1 best-validation-AUROC checkpoint (see Limitations), and F4 is tested by the
+  `ft0` control (F4, F7). Old rows remain in `results.csv` (append-only); distinguish by
   `git_commit`.
 - **Simulated, weights-only quantization.** No activation quantization; no inference
   speedup claimed for unstructured pruning (rule 12.12).
@@ -631,7 +635,8 @@ largest share.
   with missing-sex rows) — see PROJECT_PLAN D6/D7/D15.
 
 ## To add when available
-- Seed replication (mean ± std over seeds {0,1,2}) for F0–F7. **This is the main gap.**
+- ~~Seed replication (mean ± std over seeds {0,1,2}) for F0–F7. **This is the main gap.**~~
+  Done: ResNet18 (F8) and MobileNetV3-small (F10), seeds {0,1,2}.
 - ~~Other models (MobileNetV3-small — watch D4 depthwise 4-bit sensitivity; DeiT-Tiny).~~
   MobileNetV3-small done (F10); DeiT-Tiny dropped (D3).
 - ~~Second dataset: NIH ChestX-ray14 (Effusion).~~ Dropped (D18); future work.
