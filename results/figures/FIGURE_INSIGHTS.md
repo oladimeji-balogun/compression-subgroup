@@ -18,7 +18,9 @@ Overall test AUROC for both models across the three families. ResNet18 is flat u
 4-bit (0.870 → 0.802) and barely moves under pruning; MobileNetV3-S drops at 6-bit
 (0.806), collapses at 4-bit (0.628, seeds 0.50–0.69) and at 50–70% one-shot pruning
 (0.753, 0.579), while fine-tuned pruning stays near baseline. Supports **H3** on AUROC
-and the architecture-dependence of fragility (F6, F8, F9, F10). **Main.**
+and shows that MobileNetV3-S, which is about 7x smaller (6.1 vs 44.7 MB nominal), is far
+more fragile; architecture type and model size are confounded in this study, so the cause
+cannot be isolated (F6, F8, F9, F10). **Main.**
 
 ## Figure 2 — Subgroup AUROC bars, MobileNetV3-S  *(main)*
 Per-subgroup baseline vs compressed AUROC at 4-bit and 70% one-shot. At 70% one-shot >65
@@ -55,8 +57,8 @@ loses consistently only at 4-bit (≤0.09) and 70% one-shot; MobileNetV3-S loses
 
 ## Figure S2 — Subgroup AUROC bars, ResNet18  *(supplement)*
 Figure 2 design for ResNet18. Drops are small and roughly uniform (4-bit −0.03 to −0.09,
-70% one-shot ≤ −0.02), with <40 losing least; no ResNet18 contrast is supported (Table 2).
-The robust-architecture comparison to Fig. 2. **Supplement.**
+70% one-shot ≤ −0.02), with <40 losing least; no ResNet18 AUROC contrast is supported
+(Table 2). The more robust model's comparison to Fig. 2. **Supplement.**
 
 ## Figure S3 — Reliability diagrams  *(supplement)*
 ResNet18 4-bit seed 0 (ECE 0.200 → 0.324) vs seed 1 (0.194 → 0.147), same AUROC loss;
@@ -112,16 +114,18 @@ and M − >65 (+0.069). The statistical core of **H1**, to be read with the floo
 the F11 seed-direction caveat, so they are not headline disparities. **Supplement.**
 
 ## Story the figures support
-AUROC degradation under compression is **robust and architecture-dependent**: ResNet18
-tolerates 4-bit and heavy pruning, MobileNetV3-S collapses toward chance at 4-bit and at
-50–70% one-shot pruning (Figs. 1, 5, Table 1). Subgroup disparities appear mainly **at the
+AUROC degradation under compression is **robust across seeds and model-dependent**:
+ResNet18 tolerates 4-bit and heavy pruning, MobileNetV3-S collapses toward chance at 4-bit
+and at 50–70% one-shot pruning (Figs. 1, 5, Table 1). MobileNetV3-S, which is about 7x
+smaller (6.1 vs 44.7 MB nominal), is far more fragile; architecture type and model size
+are confounded in this study, so the cause cannot be isolated. Subgroup disparities appear mainly **at the
 point of collapse and mainly as a floor effect** — older patients fall furthest only
 because they start highest, and all groups end near the same AUROC; the smallest subgroup
 does not lose most (Figs. 2, S4, Table 2, F12). Calibration changes are **large but
 seed-dependent in direction**, so compression does not reliably degrade ECE, and ECE can
 even *improve* when a model collapses because predictions pile up near the base rate
 (Figs. 3, 4, S3, S5–S8, F11). The honest headline is therefore about AUROC robustness and
-architecture, not about calibration.
+which model is fragile, not about calibration.
 
 ## Recommended main-paper figure set (≤ 6 pages)
 Four main figures plus the two main tables:

@@ -117,9 +117,11 @@ zero or from a large effect** with only 50 positives.
 | ΔAUROC overall | −0.057 [−0.075, −0.039] | **+0.011** [+0.002, +0.021] |
 | ΔECE overall | +0.124 [+0.114, +0.133] | **−0.039** [−0.044, −0.034] |
 
-- p70 slightly **improves** both AUROC and calibration here. Interpretation: the fine-
-  tune regularises an **overfit** baseline (val AUROC peaks at epoch 1, test ECE ~0.20),
-  so recovery outweighs the damage from zeroing 70% of weights.
+- p70 slightly **improves** both AUROC and calibration here. Hypothesis (not yet
+  tested): the baseline is the best-val-AUROC checkpoint, which is epoch 1 (D17; test ECE
+  ~0.20), so the gain could come from the extra training of an epoch-1 checkpoint rather
+  than from pruning. The `ft0` control (the same 3-epoch fine-tune with no pruning) tests
+  this.
 - **Caveat / open question:** this "improvement" is likely an artifact of the overfit
   baseline. A better-calibrated baseline (currently being tuned) may shrink or reverse
   it. Re-evaluate F4 after the baseline is retuned and all compressed runs are rerun.
@@ -199,7 +201,7 @@ baseline; a calibration side-effect, not a discrimination gain.)
 Takeaway: H3 holds for both methods on seed 0 — larger bit reduction / higher sparsity =
 more damage. Pending seed replication and other models before it is final.
 
-## F7. The pruning "improvement" is the fine-tune, not the pruning (F4 resolved)
+## F7. The pruning "improvement" comes with the fine-tune, not the pruning (F4; tested by `ft0`)
 
 Isolating the 3-epoch fine-tune by comparing main (prune + fine-tune) vs one-shot
 (prune only) at each sparsity, overall ΔAUROC vs baseline:
@@ -210,14 +212,16 @@ Isolating the 3-epoch fine-tune by comparing main (prune + fine-tune) vs one-sho
 | 0.50 | **+0.016** * | −0.007 * |
 | 0.70 | **+0.011** * | −0.023 * |
 
-The fine-tuned runs *improve* on the baseline while the one-shot runs *degrade* it. So
-F4's surprising "p70 helps" is confirmed to be the **fine-tune regularising the overfit
-baseline** (D17/F5), not pruning being harmless. The one-shot ablation cleanly separates
-the two effects, exactly as intended.
+The fine-tuned runs *improve* on the baseline while the one-shot runs *degrade* it, so
+F4's surprising "p70 helps" comes with the fine-tune, not with pruning being harmless.
+Hypothesis for why the fine-tune helps: the baseline is the epoch-1 checkpoint (best val
+AUROC, D17/F5), so the gain could come from extra training of that checkpoint, whether or
+not the model is pruned. The `ft0` control (identical 3-epoch fine-tune, no pruning,
+same-seed baseline) tests this.
 
 Implication for the paper: report main and one-shot pruning side by side. The honest
 statement is "unstructured pruning itself degrades performance monotonically with
-sparsity (one-shot); a short fine-tune can recover and even exceed the (overfit)
+sparsity (one-shot); a short fine-tune can recover and even exceed the (epoch-1)
 baseline." This also means pruning's apparent subgroup *benefit* in the main setting is a
 fine-tune artifact; the one-shot results are the cleaner test of pruning's own subgroup
 effect.
@@ -244,8 +248,8 @@ significance claims.**
 **Robust across all 3 seeds (degradation CI excludes zero in 3/3):**
 - **q4 AUROC degradation** (mean −0.069) — the 4-bit cliff is real, not a seed artifact.
 - **p70_oneshot AUROC degradation** (mean −0.023) — one-shot pruning damage is real.
-- **ECE degradation** for q4, q6 and all pruning settings is significant in **3/3** seeds.
-  **H2 is the most robust result in the study.**
+- ~~**ECE degradation** for q4, q6 and all pruning settings is significant in **3/3** seeds.
+  **H2 is the most robust result in the study.**~~
   > **SUPERSEDED by F11 — this count was wrong.** It counted significant seeds regardless
   > of direction. Counting only same-direction significant seeds (`_consistent_k`), every
   > ResNet18 setting is ≤2/3, and the changes are of mixed sign (e.g. q4 +0.124 / −0.047 /
@@ -276,11 +280,12 @@ needs the other models/dataset to confirm.
 > supported on AUROC. H1 weak/unsupported on AUROC. The "partial support for H1 via
 > calibration" above should be read with the same seed-dependence caveat.
 
-## F9. MobileNetV3-small is far more fragile, and its failure is uneven (D4 confirmed; H1 signal — seed 0 only)
+## F9. MobileNetV3-small is far more fragile, and its failure is uneven (D4 risk observed; H1 signal — seed 0 only)
 
 ISIC, MobileNetV3-small, seed 0, full 10-setting matrix. Baseline: AUROC 0.861, ECE 0.179.
 
-**D4 confirmed — depthwise-conv network breaks earlier and ~3x deeper than ResNet18:**
+**MobileNetV3-small breaks earlier and ~3x deeper than ResNet18** (the D4 risk; the cause
+is not isolated, see the reading below):
 
 | setting | ResNet18 ΔAUROC | MobileNetV3-small ΔAUROC |
 |---|---|---|
@@ -325,8 +330,10 @@ for MobileNetV3 the calibration story is dominated by discrimination collapse.
 > **SUPERSEDED by F11** ("H2 holds cleanly for ResNet18" is wrong across seeds). The ECE
 > trap for collapsed models stands and is confirmed in F10.
 
-Reading: the cross-model contrast is itself a finding — **architecture determines
-fragility**, and fragile models are where subgroup disparity emerges.
+Reading: the cross-model contrast is itself a finding — MobileNetV3-S, which is about 7x
+smaller (6.1 vs 44.7 MB nominal), is far more fragile; architecture type and model size
+are confounded in this study, so the cause cannot be isolated. Fragile models are where
+subgroup disparity emerges.
 
 Source: `results.csv` / `stats.csv`, `model=mobilenetv3_small`, `seed=0`;
 prediction spread from `results/predictions/isic2019_mobilenetv3_small_{base,p70_oneshot}_s0_test.csv`.
@@ -339,7 +346,7 @@ significance claims in F9.**
 | setting | AUROC | ECE | Brier | ΔAUROC sig (of 3) |
 |---|---|---|---|---|
 | base | 0.865 ± 0.004 | 0.162 ± 0.066 | 0.143 | — |
-| q8 | 0.850 ± 0.026 | 0.189 ± 0.076 | 0.159 | 2/3 |
+| q8 | 0.850 ± 0.026 | 0.189 ± 0.076 | 0.159 | 1/3 |
 | q6 | 0.806 ± 0.019 | 0.187 ± 0.107 | 0.167 | **3/3** |
 | q4 | 0.628 ± 0.109 | 0.157 ± 0.107 | 0.177 | **3/3** |
 | p30 | 0.867 ± 0.001 | 0.125 ± 0.017 | 0.127 | 0/3 |
@@ -349,13 +356,20 @@ significance claims in F9.**
 | p50_oneshot | 0.753 ± 0.032 | 0.204 ± 0.060 | 0.178 | **3/3** |
 | p70_oneshot | 0.579 ± 0.045 | 0.084 ± 0.025 | 0.153 | **3/3** |
 
+k counts only seeds whose ΔAUROC 95% CI excludes zero **and** whose sign agrees with the
+majority of significant seeds (`_consistent_k`, as in Table 1; recomputed from
+`stats.csv` by `scripts/k_audit.py`).
+
 **Robust (3/3 seeds):**
-- **Fragility (D4):** q6 (mean −0.059), q4 (−0.237), p50_oneshot (−0.112) and
+- **Fragility:** q6 (mean −0.059), q4 (−0.237), p50_oneshot (−0.112) and
   p70_oneshot (−0.286) all degrade significantly in every seed. Compare ResNet18 q4
   −0.069, p70_oneshot −0.023 (F8). MobileNetV3-small's q4 is also highly unstable across
   seeds (AUROC std 0.109): how badly 4-bit breaks it depends on the training run.
 - **Fine-tune no longer rescues:** p70 with fine-tune degrades in 3/3 seeds (−0.029),
   unlike ResNet18, where fine-tuned pruning matched or beat baseline (F7).
+- **Cause not isolated:** MobileNetV3-S, which is about 7x smaller (6.1 vs 44.7 MB
+  nominal), is far more fragile; architecture type and model size are confounded in this
+  study, so the cause cannot be isolated.
 
 **Subgroup effect — direction consistent, statistics moderate:**
 
@@ -484,9 +498,9 @@ subgroups end at 0.557–0.600.)
 
 - **Single seed.** All of F0–F4 are seed 0 only. Report mean ± std over seeds {0,1,2}
   before any claim is final (Section 8).
-- **One model, one dataset.** ISIC + ResNet18 only. MobileNetV3-small (watch D4
-  depthwise-conv quantization sensitivity) and DeiT-Tiny, plus NIH ChestX-ray14
-  (Effusion), still pending.
+- **One dataset, two models.** ISIC with ResNet18 (F8) and MobileNetV3-small (F10).
+  DeiT-Tiny (D3) and NIH ChestX-ray14 (D18) were dropped on 2026-10-30 and are future
+  work, not pending (see Limitations).
 - **Overfit baseline.** F4 especially is contingent on the baseline; a tuning sweep is
   underway. Compressed runs branch from the baseline, so they must be rerun after any
   baseline change. Old rows remain in `results.csv` (append-only); distinguish by
@@ -499,8 +513,9 @@ subgroups end at 0.557–0.600.)
 
 ## To add when available
 - Seed replication (mean ± std over seeds {0,1,2}) for F0–F7. **This is the main gap.**
-- Other models (MobileNetV3-small — watch D4 depthwise 4-bit sensitivity; DeiT-Tiny).
-- Second dataset: NIH ChestX-ray14 (Effusion).
+- ~~Other models (MobileNetV3-small — watch D4 depthwise 4-bit sensitivity; DeiT-Tiny).~~
+  MobileNetV3-small done (F10); DeiT-Tiny dropped (D3).
+- ~~Second dataset: NIH ChestX-ray14 (Effusion).~~ Dropped (D18); future work.
 - Per-subgroup H3 trends (do the q4 cliff / p70 one-shot drop fall harder on some
   subgroups? the per-group stats rows are already in stats.csv, not yet summarised here).
 
@@ -508,3 +523,28 @@ Status: calibration verdict corrected in **F11**; subgroup-collapse floor effect
 **F12**. ISIC is complete and replicated for **ResNet18 (F8)** and **MobileNetV3-small
 (F10)**: 2 models × 10 settings × 3 seeds = 60 runs. Not run: DeiT-Tiny and NIH
 ChestX-ray14. Baseline NOT retuned (D17/F5).
+
+---
+
+## Limitations
+
+- **One dataset, two models.** ISIC 2019 only (melanoma vs rest), with ResNet18 and
+  MobileNetV3-small.
+- **Naive simulated quantization.** Quantization is simulated and weights-only, with
+  symmetric per-channel max-abs scaling and no clipping or calibration; activations stay
+  in float. The MobileNetV3-S 4-bit collapse applies to this naive post-training scheme,
+  not to quantization in general.
+- **Three seeds only.** The k/3 count is a descriptive consistency count (seeds whose CI
+  excludes zero in the majority direction), not a hypothesis test.
+- **Epoch-1 baseline.** The baseline is the best-validation-AUROC checkpoint, which is
+  epoch 1 (D17, F5). This gives high and seed-variable baseline ECE (F11, Fig. S6).
+- **Coarse proxy attributes.** Sex and age band are coarse proxy attributes, and the <40
+  group has only 50 test positives (wide CIs, F3).
+- **Group-ID fallback.** About 8% of ISIC `lesion_id` values are missing (2,084 of 25,331
+  images); each such image is its own group (D7), so images of the same lesion could still
+  fall in different splits. Byte-identical duplicates are co-located (D15), but
+  near-duplicates are not detected, so some residual leakage risk remains.
+- **No efficiency claim for pruning.** Pruned models are stored dense (float32 with zeros
+  kept), so no speed or size gain is claimed for unstructured pruning.
+- **Planned but not run.** DeiT-Tiny (D3) and NIH ChestX-ray14 (D18) were planned and not
+  run.

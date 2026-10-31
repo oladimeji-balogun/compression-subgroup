@@ -34,8 +34,8 @@ baseline; hatched vermillion bars: compressed model. Bar height: mean over 3 see
 bars: standard deviation over the 3 seeds. Numbers above each pair: AUROC drop
 (compressed minus baseline, seed means). Dotted line: chance (0.5). At 70% one-shot the
 >65 group loses the most (−0.35) and <40 the least (−0.17), and this order holds in each
-of the 3 seeds; only the <40 vs >65 contrast has repeated statistical support (2/3 seeds,
-Table 2). At 4 bits the drops are large but the seed spread is wide and no contrast is
+of the 3 seeds; of the age contrasts only <40 vs >65 has repeated statistical support
+(2/3 seeds), and the only other supported contrast is M vs >65 (2/3 seeds; Table 2). At 4 bits the drops are large but the seed spread is wide and no contrast is
 supported. The <40 group is the smallest (50 test positives). Note that before
 compression >65 has the highest AUROC (0.905) and <40 the lowest (0.768), and after 70%
 one-shot pruning every subgroup ends at a similar near-chance AUROC (0.56–0.60): the
@@ -49,7 +49,9 @@ probability on the test set for MobileNetV3-S, seed 0: (a) baseline, (b) 70% one
 pruning. Filled blue: non-melanoma (y = 0); hatched vermillion outline: melanoma
 (y = 1). Same 20 bins on [0, 1] and the same density scale in both panels. Dashed line:
 test-set melanoma prevalence (base rate, 0.179). The AUROC and ECE in each panel are the
-logged values for that run (`results.csv`, overall, test). The baseline separates the
+logged values for that run (`results.csv`, overall, test). The baseline ECE (0.17944) and
+the base rate (647/3619 = 0.17878) are computed independently and agree only to three
+decimals; their equality in this panel is a coincidence for this seed. The baseline separates the
 classes; the pruned model squeezes both classes toward the base rate, so ECE improves
 (0.179 → 0.070) while AUROC falls to 0.599, close to chance. Seed 0 was chosen as the
 seed closest to the 3-seed means of prediction mean/std, AUROC and ECE across both
