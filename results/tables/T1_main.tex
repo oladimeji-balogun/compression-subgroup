@@ -1,6 +1,6 @@
 \begin{table}
 \centering
-\caption{Overall test AUROC and ECE (mean $\pm$ std over 3 seeds).}
+\caption{Overall test AUROC and ECE (mean $\pm$ sample std, ddof=1, over 3 seeds). Last row: no-pruning fine-tune control (ft0).}
 \label{tab:main}
 \scriptsize
 \begin{tabular}{lccccccccc}
@@ -17,6 +17,7 @@ P 70\% +FT & 0.875 $\pm$ 0.004 & 0.144 $\pm$ 0.016 & 1/3 & 44.7 & 0.836 $\pm$ 0.
 P 30\% one-shot & 0.868 $\pm$ 0.004 & 0.165 $\pm$ 0.047 & 1/3 & 44.7 & 0.854 $\pm$ 0.006 & 0.155 $\pm$ 0.086 & 1/3 & 6.1 & 0.30 \\
 P 50\% one-shot & 0.864 $\pm$ 0.007 & 0.159 $\pm$ 0.029 & 2/3 & 44.7 & 0.753 $\pm$ 0.031 & 0.204 $\pm$ 0.060 & 3/3 & 6.1 & 0.50 \\
 P 70\% one-shot & 0.848 $\pm$ 0.009 & 0.140 $\pm$ 0.038 & 3/3 & 44.7 & 0.579 $\pm$ 0.045 & 0.084 $\pm$ 0.024 & 3/3 & 6.1 & 0.70 \\
+FT only, 0\% (control) & 0.874 $\pm$ 0.007 & 0.120 $\pm$ 0.013 & 1/3 & 44.7 & 0.868 $\pm$ 0.002 & 0.121 $\pm$ 0.012 & 0/3 & 6.1 & 0.00 \\
 \bottomrule
 \end{tabular}
 \end{table}
