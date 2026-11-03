@@ -11,3 +11,6 @@ checkpoints/
 *.pt
 *.pth
 *.onnx
+
+# Agent workflow scratch state (task briefs, reviews, reports, logs)
+.agents/
