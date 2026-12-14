@@ -14,3 +14,16 @@ checkpoints/
 
 # Agent workflow scratch state (task briefs, reviews, reports, logs)
 .agents/
+
+# LaTeX build artefacts
+*.aux
+*.log
+*.blg
+*.bbl
+*.out
+
+# Paper source, reviews and response live in the private repo ../compression-subgroup-paper
+revision/
+paper/
+/main.tex
+/beyond-overall-performance-manuscript*.pdf

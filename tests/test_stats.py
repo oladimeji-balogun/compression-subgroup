@@ -92,3 +92,73 @@ def test_handles_missing_subgroup_values() -> None:
     out = paired_bootstrap(base, comp, gid, groups, metric="auroc", n_resamples=100, seed=3)
     assert len(out) >= 2  # ran without error
     assert out["point"].notna().any()
+
+
+# --- Camera-ready additions: seed-pooled bootstrap, seed t-interval, TOST ---------------
+
+
+def test_seed_t_interval_known_values() -> None:
+    """Mean 2, SD 1, n 3: 95% half-width = t(0.975, 2) / sqrt(3) = 4.303 / 1.732."""
+    from src.evaluation.stats import seed_t_interval
+
+    mean, lo, hi = seed_t_interval(np.array([1.0, 2.0, 3.0]), level=95.0)
+    assert mean == pytest.approx(2.0)
+    assert hi - mean == pytest.approx(4.302653 / np.sqrt(3), rel=1e-5)
+    assert mean - lo == pytest.approx(hi - mean)
+
+
+def test_tost_equivalent_and_not() -> None:
+    """Tight differences near zero are equivalent within 0.01; a 0.025 shift is not."""
+    from src.evaluation.stats import tost
+
+    eq = tost(np.array([0.001, 0.0015, 0.002]), margin=0.01)
+    assert eq["equivalent"] and eq["p_tost"] < 0.05
+    assert -0.01 < eq["ci_low"] and eq["ci_high"] < 0.01
+    neq = tost(np.array([0.02, 0.03, 0.025]), margin=0.01)
+    assert not neq["equivalent"]
+    # Wide spread around zero: cannot claim equivalence even though the mean is ~0.
+    wide = tost(np.array([-0.02, 0.0, 0.02]), margin=0.01)
+    assert not wide["equivalent"]
+
+
+def test_pooled_bootstrap_identical_runs_is_zero() -> None:
+    """Comparing each run with itself gives a zero seed-mean difference and interval."""
+    from src.evaluation.stats import pooled_paired_bootstrap
+
+    base, _, gid = _make_pair(0)
+    out = pooled_paired_bootstrap([(base, base), (base, base)], gid,
+                                  [("overall", "all"), ("sex", "A")], n_resamples=50)
+    assert np.allclose(out[["observed", "point", "ci95_low", "ci95_high"]].to_numpy(), 0.0)
+    assert (out["n_seeds"] == 2).all()
+
+
+def test_pooled_bootstrap_observed_is_seed_mean() -> None:
+    """``observed`` equals the mean over seeds of the per-seed full-set AUROC differences."""
+    from src.evaluation.metrics import auroc
+    from src.evaluation.stats import pooled_paired_bootstrap
+
+    # All seeds must share image ids; _make_pair uses the same ids for every seed.
+    made = [_make_pair(s) for s in (0, 1, 2)]
+    pairs = [(b, c) for b, c, _ in made]
+    gid = made[0][2]
+    out = pooled_paired_bootstrap(pairs, gid, [("overall", "all")], n_resamples=100, seed=1)
+    expected = np.mean([auroc(c["y_true"], c["p"]) - auroc(b["y_true"], b["p"]) for b, c in pairs])
+    assert out.loc[0, "observed"] == pytest.approx(expected)
+    assert out.loc[0, "ci95_low"] <= out.loc[0, "ci90_low"] <= out.loc[0, "ci90_high"] <= out.loc[0, "ci95_high"]
+    assert out.loc[0, "ci95_high"] < 0  # the synthetic compressed runs clearly degrade
+
+
+def test_pooled_bootstrap_contrast_detects_uneven_loss() -> None:
+    """Group A collapses and B does not, so the contrast B - A is clearly positive."""
+    from src.evaluation.stats import pooled_paired_bootstrap
+
+    made = [_make_pair(s) for s in (0, 1)]
+    pairs = [(b, c) for b, c, _ in made]
+    ga, gb = ("sex", "A"), ("sex", "B")
+    out = pooled_paired_bootstrap(pairs, made[0][2], [ga, gb], n_resamples=200, seed=2,
+                                  contrasts=[(gb, ga)])
+    deg = out[out["kind"] == "degradation"].set_index("group_value")
+    con = out[out["kind"] == "contrast"].iloc[0]
+    assert con["group_type"] == "sex|sex" and con["group_value"] == "B - A"
+    assert con["observed"] == pytest.approx(deg.loc["B", "observed"] - deg.loc["A", "observed"])
+    assert con["ci95_low"] > 0

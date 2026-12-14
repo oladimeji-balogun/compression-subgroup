@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy import stats as scipy_stats
 
 from src.evaluation.metrics import MIN_NEG, MIN_POS, auroc, ece
 
@@ -147,3 +148,153 @@ def paired_bootstrap(
             })
 
     return pd.DataFrame(out_rows)
+
+
+# --- Camera-ready additions (Reviewer 1 points 1-3, Reviewer 2 points 3 and 5) --------------
+#
+# Two complementary summaries of a seed-mean difference, both computed from the saved
+# predictions / logged metrics (no model is rerun):
+#   * pooled_paired_bootstrap: test-sampling uncertainty of the SEED-MEAN difference, with the
+#     same lesion resample applied to every seed and both runs. Conditional on the frozen split
+#     and on the trained models, so it says nothing about seed-to-seed (training) variance.
+#   * seed_t_interval / tost: training (seed) variance of the per-seed differences, t with
+#     n_seeds - 1 df, and a two one-sided tests (TOST) equivalence check against a fixed margin.
+
+
+def pooled_paired_bootstrap(
+    pairs: list[tuple[pd.DataFrame, pd.DataFrame]],
+    group_ids: pd.Series | dict[str, Any],
+    groups: list[tuple[str, str]],
+    metric: str = "auroc",
+    n_resamples: int = N_RESAMPLES,
+    seed: int = 0,
+    levels: tuple[float, ...] = (95.0, 90.0),
+    contrasts: list[tuple[tuple[str, str], tuple[str, str]]] | None = None,
+) -> pd.DataFrame:
+    """Paired bootstrap of the seed-mean difference ``mean_s[metric(b_s) - metric(a_s)]``.
+
+    Each element of ``pairs`` is ``(pred_a, pred_b)`` for one seed (e.g. baseline and
+    compressed run of that seed); all runs must cover the same test images. Each resample
+    draws whole ``group_id`` groups once and applies that draw to every seed and both runs,
+    so differences are paired within seed and the seeds share the resample.
+
+    Args:
+        pairs: One ``(pred_a, pred_b)`` tuple of prediction tables per seed.
+        group_ids: Mapping ``image_id -> group_id`` (the resampling unit, D9).
+        groups: Subgroups as ``(group_type, group_value)``; ``("overall", "all")`` for all.
+        metric: ``"auroc"`` or ``"ece"``.
+        n_resamples: Number of bootstrap resamples.
+        seed: RNG seed.
+        levels: Central interval levels in percent (default 95 and 90; 90 is the TOST level).
+        contrasts: Optional ``(group_A, group_B)`` pairs (each in ``groups``); for each, the
+            seed-mean difference of differences ``diff(A) - diff(B)`` is summarised from the
+            same resamples (positive = B lost more when the differences are degradations).
+
+    Returns:
+        One row per subgroup (``kind='degradation'``) and per contrast (``kind='contrast'``,
+        ``group_type`` ``"<typeA>|<typeB>"``, ``group_value`` ``"<A> - <B>"``, as in
+        :func:`paired_bootstrap`), with ``metric``, ``n_seeds``, ``observed`` (on the full
+        test set), ``point`` (bootstrap mean) and ``ci<level>_low`` / ``ci<level>_high``.
+    """
+    aligned = []
+    ref_ids = None
+    for pred_a, pred_b in pairs:
+        a = pred_a.sort_values("image_id").reset_index(drop=True)
+        b = pred_b.sort_values("image_id").reset_index(drop=True)
+        if not a["image_id"].equals(b["image_id"]):
+            raise ValueError("each pair must cover identical image_id sets")
+        if ref_ids is None:
+            ref_ids = a["image_id"]
+        elif not a["image_id"].equals(ref_ids):
+            raise ValueError("all seeds must share the same test images")
+        aligned.append((a, b))
+
+    gid_series = pd.Series(group_ids) if isinstance(group_ids, dict) else group_ids
+    gid = ref_ids.astype(str).map(gid_series.astype(str)).to_numpy()
+    unique_groups = np.array(sorted(set(gid)))
+    rows_by_group = {g: np.where(gid == g)[0] for g in unique_groups}
+    masks = {g: _subgroup_mask(aligned[0][0], *g) for g in groups}
+
+    def seed_mean_diff(idx: np.ndarray, g: tuple[str, str]) -> float:
+        sel = idx[masks[g][idx]]
+        if sel.size == 0:
+            return float("nan")
+        diffs = [_metric_on(b["y_true"].to_numpy()[sel], b["p"].to_numpy()[sel], metric)
+                 - _metric_on(a["y_true"].to_numpy()[sel], a["p"].to_numpy()[sel], metric)
+                 for a, b in aligned]
+        return float(np.mean(diffs))
+
+    full = np.arange(len(ref_ids))
+    observed = {g: seed_mean_diff(full, g) for g in groups}
+    rng = np.random.default_rng(seed)
+    samples = {g: np.full(n_resamples, np.nan) for g in groups}
+    for r in range(n_resamples):
+        drawn = unique_groups[rng.integers(0, len(unique_groups), size=len(unique_groups))]
+        idx = np.concatenate([rows_by_group[g] for g in drawn])
+        for g in groups:
+            samples[g][r] = seed_mean_diff(idx, g)
+
+    def summarise(kind: str, gtype: str, gvalue: str, obs: float, draws: np.ndarray) -> dict:
+        valid = draws[~np.isnan(draws)]
+        row = {"kind": kind, "group_type": gtype, "group_value": gvalue, "metric": metric,
+               "n_seeds": len(aligned), "observed": obs,
+               "point": float(valid.mean()) if valid.size else float("nan")}
+        for lev in levels:
+            lo, hi = (50 - lev / 2, 50 + lev / 2)
+            row[f"ci{lev:g}_low"] = float(np.percentile(valid, lo)) if valid.size else float("nan")
+            row[f"ci{lev:g}_high"] = float(np.percentile(valid, hi)) if valid.size else float("nan")
+        return row
+
+    out = [summarise("degradation", g[0], g[1], observed[g], samples[g]) for g in groups]
+    for ga, gb in contrasts or []:
+        out.append(summarise("contrast", f"{ga[0]}|{gb[0]}", f"{ga[1]} - {gb[1]}",
+                             observed[ga] - observed[gb], samples[ga] - samples[gb]))
+    return pd.DataFrame(out)
+
+
+def seed_t_interval(diffs: np.ndarray, level: float = 95.0) -> tuple[float, float, float]:
+    """Mean and central t-interval (``n - 1`` df) of per-seed differences.
+
+    Args:
+        diffs: One difference per seed.
+        level: Interval level in percent.
+
+    Returns:
+        ``(mean, low, high)``; the half-width is ``t_{(1+level)/2, n-1} * s / sqrt(n)`` with
+        the sample SD (ddof=1), as in the paper's resolving-power calculation.
+    """
+    d = np.asarray(diffs, dtype=float)
+    n = d.size
+    mean = float(d.mean())
+    half = float(scipy_stats.t.ppf(0.5 + level / 200, n - 1) * d.std(ddof=1) / np.sqrt(n))
+    return mean, mean - half, mean + half
+
+
+def tost(diffs: np.ndarray, margin: float, alpha: float = 0.05) -> dict[str, float | bool]:
+    """Two one-sided t-tests for equivalence of the mean per-seed difference to zero.
+
+    Equivalence within ``(-margin, +margin)`` is concluded at level ``alpha`` when both
+    one-sided tests reject, which is the same as the ``1 - 2*alpha`` t-interval lying inside
+    the margin.
+
+    Args:
+        diffs: One difference per seed.
+        margin: Equivalence margin (> 0), fixed before the test is run.
+        alpha: One-sided test level (default 0.05, i.e. a 90% interval).
+
+    Returns:
+        ``mean``, ``ci_low``/``ci_high`` (the ``1 - 2*alpha`` t-interval), ``p_tost`` (the
+        larger of the two one-sided p-values) and ``equivalent``.
+    """
+    d = np.asarray(diffs, dtype=float)
+    n = d.size
+    se = d.std(ddof=1) / np.sqrt(n)
+    mean, lo, hi = seed_t_interval(d, level=100 * (1 - 2 * alpha))
+    if se == 0:
+        p = 0.0 if abs(mean) < margin else 1.0
+    else:
+        p_lower = 1 - scipy_stats.t.cdf((mean + margin) / se, n - 1)
+        p_upper = scipy_stats.t.cdf((mean - margin) / se, n - 1)
+        p = float(max(p_lower, p_upper))
+    return {"mean": mean, "ci_low": lo, "ci_high": hi, "p_tost": p,
+            "equivalent": bool(p < alpha)}

@@ -24,6 +24,7 @@ from src.data.metadata import load_metadata
 from src.evaluation.metrics import GROUP_DIMENSIONS
 from src.evaluation.stats import paired_bootstrap
 from src.utils.logging import get_logger
+from src.utils.run_id import split_setting
 from src.utils.seed import set_seed
 
 logger = get_logger("stats")
@@ -47,7 +48,7 @@ def run_stats(data_cfg_path: str, model_name: str, seed: int, setting: str, spli
         data_cfg = yaml.safe_load(fh)
     set_seed(seed)
     dataset = data_cfg["dataset"]
-    base_run = f"{dataset}_{model_name}_base_s{seed}"
+    base_run = f"{dataset}_{model_name}_{split_setting(setting)[0]}_s{seed}"
     comp_run = f"{dataset}_{model_name}_{setting}_s{seed}"
     logger.info("bootstrap %s vs %s (%s)", comp_run, base_run, split)
 

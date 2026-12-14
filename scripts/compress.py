@@ -8,6 +8,8 @@ evaluation path. Settings (Section 9):
   * ``p30`` / ``p50`` / ``p70`` -> global magnitude pruning + 3-epoch fine-tune (D14 lr)
   * ``p30_oneshot`` / ...       -> optional one-shot pruning, NO fine-tune (ablation)
   * ``ft0``                     -> control: NO pruning, then the identical +FT fine-tune
+  * ``last_<setting>``          -> the same setting applied to the final-epoch ``last``
+                                   baseline instead of ``base`` (D19 sensitivity analysis)
 
 Usage:
     poetry run python scripts/compress.py --config configs/isic2019.yaml \
@@ -33,6 +35,7 @@ from src.data.splits import load_splits
 from src.models.factory import build_model
 from src.utils.device import get_device
 from src.utils.logging import get_logger
+from src.utils.run_id import split_setting
 from src.utils.seed import set_seed
 
 logger = get_logger("compress")
@@ -111,9 +114,10 @@ def compress_run(data_cfg_path: str, model_name: str, seed: int, setting: str) -
     set_seed(seed)
     device = get_device()
     dataset = data_cfg["dataset"]
-    base_run = f"{dataset}_{model_name}_base_s{seed}"
+    base_setting, core = split_setting(setting)
+    base_run = f"{dataset}_{model_name}_{base_setting}_s{seed}"
     out_run = f"{dataset}_{model_name}_{setting}_s{seed}"
-    kind, amount, oneshot = _parse_setting(setting)
+    kind, amount, oneshot = _parse_setting(core)
     logger.info("compress %s -> %s (kind=%s amount=%s oneshot=%s) device=%s",
                 base_run, out_run, kind, amount, oneshot, device)
 
@@ -164,7 +168,8 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="Model name (e.g. resnet18).")
     parser.add_argument("--seed", type=int, required=True, help="Seed (matches the baseline).")
     parser.add_argument("--setting", required=True,
-                        help="q8/q6/q4, p30/p50/p70, *_oneshot, or ft0 (control).")
+                        help="q8/q6/q4, p30/p50/p70, *_oneshot, or ft0 (control); "
+                             "prefix last_ for the D19 final-epoch baseline.")
     args = parser.parse_args()
     compress_run(args.config, args.model, args.seed, args.setting)
 

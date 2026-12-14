@@ -66,6 +66,15 @@ Then, in order:
 `results.csv` and `stats.csv` are append-only: steps 1 and 2 must not be re-run for a run
 that is already logged. Steps 3 and 4 can be re-run at any time and are deterministic.
 
+## Licences
+
+- **Code** (everything under `src/`, `scripts/`, `tests/`, `configs/`): MIT, see `LICENSE`.
+- **Derived data** (`data/splits/`, `results/predictions/`, `results/results.csv`,
+  `results/stats.csv`, `results/tables/`, `results/training_curves/`): derived from ISIC 2019
+  images and metadata (per-image ISIC IDs, labels, sex and age band), so they are distributed
+  under the ISIC 2019 licence, **CC-BY-NC**, with the attribution below. They are not covered by
+  the MIT licence. No ISIC images are included in this repository.
+
 ## Data and citations
 
 ISIC 2019 data is licensed CC-BY-NC. The citation text below is copied from the official ISIC

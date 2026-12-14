@@ -33,6 +33,7 @@ from src.models.factory import build_model
 from src.utils.device import get_device
 from src.utils.logging import get_logger
 from src.utils.results_log import RESULTS_COLUMNS, append_results
+from src.utils.run_id import split_setting
 from src.utils.seed import set_seed
 
 logger = get_logger("evaluate")
@@ -64,7 +65,11 @@ def _size_and_sparsity(
       compressed checkpoint, else measured).
     - Baseline (``base``) and the no-pruning fine-tune control (``ft0``): plain float32
       size; sparsity 0.
+
+    A baseline-family prefix (``last_q4``, D19) is stripped first, so the rule above
+    applies to the compression core.
     """
+    setting = split_setting(setting)[1]
     if setting.startswith("q"):
         bits = int(setting[1:].split("_")[0])
         return nominal_size_mb(model, bits), 0.0

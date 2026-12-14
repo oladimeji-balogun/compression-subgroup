@@ -76,3 +76,18 @@ augmentation:
 evaluation:
   ece_bins: 15              # 15 equal-width bins on the positive-class probability
   bootstrap_resamples: 1000 # resampling unit is group_id (D9)
+  # Camera-ready (Reviewer 2 point 3): TOST equivalence margin for seed-mean AUROC
+  # differences, fixed in the revision plan before the test was run (~2 baseline seed SDs:
+  # 0.005 ResNet18, 0.004 MobileNetV3-S). Used by scripts/revision_stats.py.
+  equivalence_margin_auroc: 0.01
+
+# D19 (camera-ready, Reviewer 2 point 2): baseline-adequacy sensitivity analysis.
+# Retrain each baseline with the IDENTICAL recipe above (train.py --selection last), keep the
+# FINAL-epoch checkpoint as setting `last`, log per-epoch val AUROC/ECE, then apply these
+# settings to it (run IDs <dataset>_<model>_last_<setting>_s<seed>). Same seeds and models
+# as the main study. The main study (best-val-AUROC `base`, D17) is unchanged.
+sensitivity:
+  baseline_setting: last
+  seeds: [0, 1, 2]
+  models: [resnet18, mobilenetv3_small]
+  settings: [q8, q6, q4, p30_oneshot, p50_oneshot, p70_oneshot, ft0, p70]

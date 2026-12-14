@@ -291,3 +291,16 @@ def test_tradeoff_summary_mean_min_max_size_and_sparsity() -> None:
     assert t["auroc_mean"] == pytest.approx(0.80333, abs=1e-4)
     assert (t["auroc_min"], t["auroc_max"], t["size_mb"], t["n_seeds"]) == (0.79, 0.82,
                                                                              5.6, 3)
+
+
+def test_split_setting_baseline_families() -> None:
+    """Setting codes map to their same-seed baseline and compression core (D19)."""
+    from src.utils.run_id import split_setting
+
+    assert split_setting("base") == ("base", "base")
+    assert split_setting("q4") == ("base", "q4")
+    assert split_setting("p70_oneshot") == ("base", "p70_oneshot")
+    assert split_setting("ft0") == ("base", "ft0")
+    assert split_setting("last") == ("last", "base")
+    assert split_setting("last_q4") == ("last", "q4")
+    assert split_setting("last_p70_oneshot") == ("last", "p70_oneshot")
