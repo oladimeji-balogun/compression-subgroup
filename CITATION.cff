@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper below."
+title: "compression-subgroup: code and results for a multi-seed audit of compression in melanoma classification"
+type: software
+authors:
+  - family-names: Balogun
+    given-names: Oladimeji Mayowa
+    affiliation: "Federal University of Technology, Akure, Nigeria"
+  - family-names: Ayelagbe
+    given-names: Timothy Adejare
+    affiliation: "Obafemi Awolowo University, Ile-Ife, Nigeria"
+repository-code: "https://github.com/oladimeji-balogun/compression-subgroup"
+license: MIT
+version: camera-ready-v1
+keywords:
+  - model compression
+  - quantization
+  - pruning
+  - subgroup performance
+  - calibration
+  - dermoscopy
+preferred-citation:
+  type: conference-paper
+  title: "Beyond Overall Performance: A Multi-Seed Audit of Compression-Induced Performance and Fairness Shifts in Melanoma Classification"
+  authors:
+    - family-names: Balogun
+      given-names: Oladimeji Mayowa
+    - family-names: Ayelagbe
+      given-names: Timothy Adejare
+  collection-title: "TAIMMA 2027, Communications in Computer and Information Science"
+  publisher:
+    name: Springer
+  year: 2027
