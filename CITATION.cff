@@ -10,6 +10,7 @@ authors:
   - family-names: Ayelagbe
     given-names: Timothy Adejare
     affiliation: "Obafemi Awolowo University, Ile-Ife, Nigeria"
+    orcid: "https://orcid.org/0009-0006-4647-4705"
 repository-code: "https://github.com/oladimeji-balogun/compression-subgroup"
 license: MIT
 version: camera-ready-v1
@@ -29,6 +30,7 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0002-9321-478X"
     - family-names: Ayelagbe
       given-names: Timothy Adejare
+      orcid: "https://orcid.org/0009-0006-4647-4705"
   collection-title: "TAIMMA 2027, Communications in Computer and Information Science"
   publisher:
     name: Springer
