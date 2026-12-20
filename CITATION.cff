@@ -6,6 +6,7 @@ authors:
   - family-names: Balogun
     given-names: Oladimeji Mayowa
     affiliation: "Federal University of Technology, Akure, Nigeria"
+    orcid: "https://orcid.org/0009-0002-9321-478X"
   - family-names: Ayelagbe
     given-names: Timothy Adejare
     affiliation: "Obafemi Awolowo University, Ile-Ife, Nigeria"
@@ -25,6 +26,7 @@ preferred-citation:
   authors:
     - family-names: Balogun
       given-names: Oladimeji Mayowa
+      orcid: "https://orcid.org/0009-0002-9321-478X"
     - family-names: Ayelagbe
       given-names: Timothy Adejare
   collection-title: "TAIMMA 2027, Communications in Computer and Information Science"
