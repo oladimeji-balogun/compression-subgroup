@@ -63,8 +63,6 @@ flowchart TD
 
 ```
 compression-subgroup/
-├── AGENTS.md                  # entry point for AI tools (points here)
-├── CLAUDE.md                  # imports AGENTS.md
 ├── README.md                  # dataset citations (CC-BY-NC), setup, how to run
 ├── pyproject.toml, poetry.lock
 ├── PROJECT_PLAN.md            # this file (repo root; there is no docs/ directory)

@@ -1,8 +1,19 @@
 # compression-subgroup
 
+Code and results for **Beyond Overall Performance: A Multi-Seed Audit of Compression-Induced
+Performance and Fairness Shifts in Melanoma Classification** (O. Balogun and T. Ayelagbe),
+accepted at **TAIMMA 2027** (Springer CCIS).
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25184968.svg)](https://doi.org/10.5281/zenodo.25184968)
+
+The camera-ready code and results are release
+[`camera-ready-v1`](https://github.com/oladimeji-balogun/compression-subgroup/releases/tag/camera-ready-v1).
+To cite them, use [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button).
+
+
 Audit study: we compress medical-image classifiers (simulated weight quantization and
 global magnitude pruning) and measure whether patient subgroups (sex, age band) lose more
-AUROC and calibration (ECE) than others. Submitted scope: ISIC 2019 (melanoma vs rest),
+AUROC and calibration (ECE) than others. Scope (as in the paper): ISIC 2019 (melanoma vs rest),
 ResNet18 and MobileNetV3-small, 10 settings, 3 seeds, plus the `ft0` fine-tune control.
 See `PROJECT_PLAN.md` for the full specification.
 
@@ -10,7 +21,7 @@ See `PROJECT_PLAN.md` for the full specification.
 
 The paper was produced from code/results commit
 `5eadfb2495963381cb25f549a2ca41fb4aa255a2` (tag `submission-v1` is on the commit that adds
-this README section on top of it). Each row of `results/results.csv` also records the
+this README section on top of it). For the camera-ready version, use release `camera-ready-v1`. Each row of `results/results.csv` also records the
 `git_commit` of the code that produced that run.
 
 Setup (Python dependencies are pinned in the committed `poetry.lock`):

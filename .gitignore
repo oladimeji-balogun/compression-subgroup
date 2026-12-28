@@ -27,3 +27,7 @@ revision/
 paper/
 /main.tex
 /beyond-overall-performance-manuscript*.pdf
+
+# Local AI-assistant instructions (kept locally, not published)
+AGENTS.md
+CLAUDE.md
